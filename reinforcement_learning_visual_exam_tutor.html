@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Reinforcement Learning — Visual Exam Tutor</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #ea580c;
+      --accent-light: #fff7ed;
+      --accent-border: #fed7aa;
+      --green: #15803d;
+      --green-light: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #b91c1c;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --amber: #b45309;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-light: #172554;
+      --primary-border: #1e40af;
+      --accent: #fb923c;
+      --accent-light: #431407;
+      --accent-border: #9a3412;
+      --green: #4ade80;
+      --green-light: #052e16;
+      --green-border: #166534;
+      --red: #f87171;
+      --red-light: #450a0a;
+      --red-border: #991b1b;
+      --purple: #c4b5fd;
+      --purple-light: #2e1065;
+      --purple-border: #5b21b6;
+      --amber: #fbbf24;
+      --amber-light: #451a03;
+      --amber-border: #92400e;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    [data-theme="dark"] .brand-badge {
+      color: #0b1120;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .mode-btn.active {
+      color: #0b1120;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.15s ease;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static !important;
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .nav-num {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .nav-link.active .nav-num {
+      color: #0b1120;
+    }
+
+    .sidebar-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill-primary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .pill-accent {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 30px);
+      line-height: 1.25;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 68ch;
+    }
+
+    /* 5-Step Learning Path Strip */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .roadmap-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .roadmap-step strong {
+      display: block;
+      color: var(--primary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin: 18px 0 8px;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 15px 17px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .callout-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .aid-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .callout-eli10 {
+      background: var(--green-light);
+      border-color: var(--green-border);
+    }
+    .callout-eli10 .callout-title { color: var(--green); }
+
+    .callout-analogy {
+      background: var(--amber-light);
+      border-color: var(--amber-border);
+    }
+    .callout-analogy .callout-title { color: var(--amber); }
+
+    .callout-ppt {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+    .callout-ppt .callout-title { color: var(--primary); }
+
+    .callout-warn {
+      background: var(--red-light);
+      border-color: var(--red-border);
+    }
+    .callout-warn .callout-title { color: var(--red); }
+
+    .callout-exam {
+      background: var(--purple-light);
+      border-color: var(--purple-border);
+    }
+    .callout-exam .callout-title { color: var(--purple); }
+
+    /* Mode Visibility */
+    .mode-beginner-only { display: block; }
+    .mode-tech-only { display: none; }
+
+    body[data-mode="technical"] .mode-beginner-only { display: none; }
+    body[data-mode="technical"] .mode-tech-only { display: block; }
+
+    /* Interactive Lab Box */
+    .lab-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      padding: 18px;
+      margin: 16px 0;
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .lab-title {
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0b1120;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    .btn.active-tab {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn.active-tab {
+      color: #0b1120;
+    }
+
+    /* Controls Grid */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .slider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .slider-card input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* SVG Stage */
+    .svg-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .step-caption {
+      margin-top: 12px;
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .diagram-guide {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    .diagram-guide strong {
+      color: var(--text);
+    }
+
+    /* Steps Grid */
+    .steps-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .step-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .step-tile .num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Fixed-Length Slot Visualizer */
+    .slot-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .slot-cell {
+      height: 44px;
+      border-radius: 8px;
+      border: 2px dashed var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .slot-cell.filled {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .slot-cell.empty-warn {
+      border-color: var(--amber);
+      background: var(--amber-light);
+      color: var(--amber);
+    }
+
+    .slot-cell.overflow-box {
+      border-style: solid;
+      border-color: var(--red);
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .overflow-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Collapsible Details */
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 13px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .details-body {
+      padding: 14px 16px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Badges for coverage */
+    .status-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status-covered {
+      background: var(--green-light);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pending {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    ul.clean-list {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pulse-ring {
+      animation: pulseGlow 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { stroke-opacity: 0.45; }
+      50% { stroke-opacity: 1; }
+    }
+  
+    /* Sleek Dark-Stage Interactive Flow Studio (Reference Style) */
+    .viz-studio {
+      background: #0e1015;
+      color: #f1f5f9;
+      border: 1px solid #262a36;
+      border-radius: 18px;
+      padding: 22px;
+      margin: 18px 0;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .viz-studio-head h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .viz-studio-head p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    .viz-code-pill {
+      display: inline-block;
+      background: #1e222d;
+      border: 1px solid #333a4d;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .viz-seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .viz-seg-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .viz-seg-btn:hover {
+      color: #e2e8f0;
+    }
+
+    .viz-seg-btn.active {
+      background: #1a2338;
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+    }
+
+    .viz-seg-btn.active-mem {
+      background: #0f2922;
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+
+    .viz-sentence-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .viz-sentence-label {
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .viz-word-pill {
+      border: 1.5px solid #2a3040;
+      background: #1c202b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .viz-word-pill:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .viz-word-pill.active {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .viz-word-pill.active-overflow {
+      background: #450a0a;
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .viz-word-pill.active-mem {
+      background: #065f46;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .viz-play-btn {
+      margin-left: auto;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .viz-play-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .viz-canvas {
+      background: #13161e;
+      border: 1px solid #232836;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .viz-canvas svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .flow-active {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.85s linear infinite;
+    }
+
+    .viz-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .viz-metrics {
+        grid-template-columns: 1fr;
+      }
+      .viz-seg-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viz-metric-card {
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .viz-metric-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .viz-metric-value {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .viz-metric-value.warn {
+      color: #f87171;
+    }
+
+    .viz-metric-value.good {
+      color: #34d399;
+    }
+
+  
+    .viz-tab-bar-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .viz-tab-bar-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .viz-tab-btn-4 {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .viz-tab-btn-4:hover { color: #e2e8f0; }
+    .viz-tab-btn-4.active {
+      background: #1a2338;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .app-panel { display: none; }
+    .app-panel.active { display: block; }
+
+    .four-line-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .four-line-card {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 14px;
+    }
+    .four-line-num {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    [data-theme="dark"] .four-line-num { color: #0b1120; }
+
+  
+    /* 20-Mark Exam MCQ Sections */
+    .mcq-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+    .mcq-score-box {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mcq-part-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mcq-q-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+    }
+    .mcq-q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mcq-q-text {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .mcq-marks-badge {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .mcq-marks-badge.two-m {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .mcq-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .mcq-opt-btn {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+    .mcq-opt-btn:hover {
+      border-color: var(--primary);
+    }
+    .mcq-opt-btn.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .mcq-opt-btn.correct {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .mcq-opt-btn.wrong {
+      background: var(--red-light);
+      border-color: var(--red);
+      color: var(--red);
+      font-weight: 700;
+    }
+    .mcq-explain {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      background: var(--surface);
+      border-left: 3.5px solid var(--green);
+      color: var(--text-muted);
+    }
+    .mcq-explain.show {
+      display: block;
+    }
+
+  
+    .viz-tab-bar-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) {
+      .viz-tab-bar-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+  
+    /* Proper Bracketed 2D Matrix Display */
+    .matrix-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 10px;
+    }
+    .matrix-lhs {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      font-family: var(--mono);
+    }
+    .matrix-bracket {
+      position: relative;
+      padding: 10px 16px;
+      border-left: 3px solid #60a5fa;
+      border-right: 3px solid #60a5fa;
+      border-radius: 6px;
+      background: #161922;
+    }
+    .matrix-bracket::before,
+    .matrix-bracket::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #60a5fa 0 12px, transparent 12px calc(100% - 12px), #60a5fa calc(100% - 12px) 100%);
+    }
+    .matrix-bracket::before { top: 0; }
+    .matrix-bracket::after { bottom: 0; }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 78px repeat(5, 58px);
+      gap: 6px;
+      align-items: center;
+    }
+    .matrix-col-hdr {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding-bottom: 4px;
+    }
+    .matrix-row-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fdba74;
+      text-align: right;
+      padding-right: 8px;
+    }
+    .matrix-cell {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      background: #1c202b;
+      color: #64748b;
+      border: 1px solid #262b38;
+    }
+    .matrix-cell.hot {
+      background: #0b3328;
+      color: #34d399;
+      border-color: #34d399;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+
+    .worked-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .worked-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+    }
+    .worked-step strong {
+      color: var(--primary);
+    }
+
+  
+    /* Bulletproof Vector Over-Arrows (zero broken Unicode combining glyphs) */
+    .vec-r, .vec-l {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.55em;
+      line-height: 1;
+    }
+    .vec-r::before {
+      content: "→";
+      position: absolute;
+      top: -0.1em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72em;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .vec-l::before {
+      content: "←";
+      position: absolute;
+      top: -0.1em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72em;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+  
+    .tilde {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.45em;
+      line-height: 1;
+    }
+    .tilde::before {
+      content: "~";
+      position: absolute;
+      top: -0.15em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.8em;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+  
+.formula{background:var(--surface-alt);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:var(--radius-sm);padding:12px 16px;margin:12px 0;font-family:var(--mono);font-size:14px;overflow-x:auto;line-height:2}
+ul.b,ol.b{padding-left:22px;margin:8px 0 12px} .card p{margin:8px 0} .card section{min-width:0} .card{scroll-margin-top:90px;min-width:0} .hero{scroll-margin-top:90px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}.flow .node{border:1px solid var(--primary-border);background:var(--primary-light);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;text-align:center}.flow .arr{color:var(--accent);font-weight:700;font-size:13px}
+.diag{width:100%;max-width:640px;height:auto;display:block;margin:12px auto;color:var(--text)}.diag.small{max-width:320px}.diag text{fill:var(--text);font-size:15px;font-weight:600}.diag .lb text{text-anchor:middle}.diag rect{fill:var(--primary-light);stroke:var(--primary);stroke-width:1.5}.diag .solid{fill:var(--primary)}.diag path.ln,.diag .le path{fill:none;stroke:currentColor;stroke-width:2}.diag marker path{stroke:none}.diag .on rect,.diag .hot rect{fill:var(--accent-light);stroke:var(--accent);stroke-width:3}.diag .on path{stroke:var(--accent);stroke-width:4}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:430px;margin:14px auto}.room{border:2px solid var(--border);border-radius:10px;padding:12px 6px;text-align:center;background:var(--surface-alt)}.room b{display:block;font-size:20px}.room span{font-size:12px}.room.goal{background:var(--green-light);border-color:var(--green-border)}.room.bad{background:var(--red-light);border-color:var(--red-border)}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.mats th,.mats td{padding:6px 7px}
+.out{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:10px;font-size:14px}
+select,input[type=number]{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:100%}.slider-card input[type=number]{width:100%}.slider-card{display:block}
+pre.code{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;overflow-x:auto;font-family:var(--mono);font-size:13px}
+.splitbar{display:flex;border-radius:8px;overflow:hidden;font-weight:700;font-size:13px;text-align:center;margin:12px 0}.splitbar span{padding:8px 2px;background:var(--accent-light);color:var(--accent)}.splitbar span+span{background:var(--primary-light);color:var(--primary)}
+mark{background:var(--amber-light);color:var(--text);font-weight:700;padding:1px 5px;border-radius:4px}.diag.rooms{max-width:360px}.diag.rooms path.ln.used{stroke:var(--accent);stroke-width:5}.diag.rooms .goal rect{fill:var(--green-light);stroke:var(--green)}.diag.rooms .start rect{fill:var(--amber-light);stroke:var(--amber)}.card h4{margin:14px 0 6px}
+td.hi{background:var(--green-light);font-weight:700}
+dl.num dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--primary);margin-top:10px}
+a{color:var(--primary)} .btn-primary,a.btn-primary{color:#fff}
+</style>
+</head>
+<body data-mode="beginner" data-theme="light">
+<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="brand-badge">UE21CS343BB2</span><div><div class="brand-title">Reinforcement Learning — Visual Exam Tutor</div><div class="brand-sub">Topics in Deep Learning · Unit 4</div></div></div><div class="topbar-controls"><a class="icon-btn" href="index.html" style="text-decoration:none">&larr; All Units</a><div class="mode-switch" role="group" aria-label="Explanation depth"><button type="button" class="mode-btn active" id="btnModeBeginner">Beginner View</button><button type="button" class="mode-btn" id="btnModeTechnical">Technical View</button></div><button type="button" class="icon-btn" id="btnTheme" aria-label="Toggle dark mode">Dark Mode</button></div></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></header>
+<div class="layout"><aside class="sidebar" aria-label="Concept sections"><div class="sidebar-label">Study Navigation</div><ul class="nav-list"><li><a class="nav-link active" href="#overview"><span class="nav-num">0</span>Start Here</a></li></ul><div class="sidebar-label" style="margin-top:14px">A · RL Basics (Slides 1–12)</div><ul class="nav-list"><li><a class="nav-link" href="#types"><span class="nav-num">A1</span>Three Types of Learning</a></li><li><a class="nav-link" href="#what"><span class="nav-num">A2</span>What is RL?</a></li><li><a class="nav-link" href="#different"><span class="nav-num">A3</span>What Makes RL Different?</a></li><li><a class="nav-link" href="#cycle"><span class="nav-num">A4</span>RL Learning Cycle</a></li><li><a class="nav-link" href="#elements"><span class="nav-num">A5</span>Elements of RL</a></li><li><a class="nav-link" href="#examples"><span class="nav-num">A6</span>Examples: Cart-Pole to RLHF</a></li><li><a class="nav-link" href="#proscons"><span class="nav-num">A7</span>Advantages & Limitations</a></li><li><a class="nav-link" href="#mock1"><span class="nav-num">Q1</span>Mock Test 1 (20M)</a></li></ul><div class="sidebar-label" style="margin-top:14px">B · MDP, <span style="text-transform:none">γ</span> & Policy (Slides 13–36)</div><ul class="nav-list"><li><a class="nav-link" href="#toolkit"><span class="nav-num">B0</span>Maths Toolkit From Zero</a></li><li><a class="nav-link" href="#mdp"><span class="nav-num">B1</span>Markov Chain → MRP → MDP</a></li><li><a class="nav-link" href="#return"><span class="nav-num">B2</span>Reward, Return & γ</a></li><li><a class="nav-link" href="#gamma"><span class="nav-num">B3</span>Delayed Rewards & Choosing γ</a></li><li><a class="nav-link" href="#policy"><span class="nav-num">B4</span>Policy</a></li><li><a class="nav-link" href="#problem"><span class="nav-num">B5</span>Solved Problem: Charging Robot</a></li></ul><div class="sidebar-label" style="margin-top:14px">C · Values & Bellman (Slides 37–55)</div><ul class="nav-list"><li><a class="nav-link" href="#value"><span class="nav-num">C1</span>State Value V(s)</a></li><li><a class="nav-link" href="#v-example"><span class="nav-num">C2</span>Example: V(1) Under 4 Policies</a></li><li><a class="nav-link" href="#qvalue"><span class="nav-num">C3</span>Action Value Q(s,a)</a></li><li><a class="nav-link" href="#bellman"><span class="nav-num">C4</span>Bellman Equations</a></li></ul><div class="sidebar-label" style="margin-top:14px">D · TD & Q-Learning (Slides 56–66)</div><ul class="nav-list"><li><a class="nav-link" href="#td"><span class="nav-num">D1</span>Temporal Difference Learning</a></li><li><a class="nav-link" href="#qlearning"><span class="nav-num">D2</span>Q-Learning</a></li><li><a class="nav-link" href="#egreedy"><span class="nav-num">D3</span>Exploration vs Exploitation</a></li><li><a class="nav-link" href="#rooms"><span class="nav-num">D4</span>Solved: 5-Room Q-Learning</a></li></ul><div class="sidebar-label" style="margin-top:14px">E · Deep Q-Network (Slides 67–81)</div><ul class="nav-list"><li><a class="nav-link" href="#why-dqn"><span class="nav-num">E1</span>When Tables Break → DQN</a></li><li><a class="nav-link" href="#dqn-step"><span class="nav-num">E2</span>One DQN Training Update</a></li><li><a class="nav-link" href="#dqn-full"><span class="nav-num">E3</span>Replay, Target Net & Full Cycle</a></li><li><a class="nav-link" href="#mock2"><span class="nav-num">Q2</span>Mock Test 2 (20M)</a></li></ul><div class="sidebar-label" style="margin-top:14px">Exam Practice Hub</div><ul class="nav-list"><li><a class="nav-link" href="#numericals-bank"><span class="nav-num">NM</span>14 Solved Numericals</a></li><li><a class="nav-link" href="#exam"><span class="nav-num">EX</span>Exam Answers (5 & 10M)</a></li><li><a class="nav-link" href="#written-practice"><span class="nav-num">WP</span>Written Practice (1–10M)</a></li><li><a class="nav-link" href="#revision"><span class="nav-num">RV</span>Quick Revision</a></li><li><a class="nav-link" href="#coverage"><span class="nav-num">✓</span>Source Coverage</a></li></ul></aside><main class="main"><section class="hero" id="overview"><div class="pill-row"><span class="pill pill-primary">Unit 4</span><span class="pill pill-accent">82 + 23 slides</span><span class="pill">Zero-to-Exam Level</span></div><h1>Reinforcement Learning</h1><p>MDP · Value functions · TD learning · Q-Learning · Deep Q-Learning. One running example carries the whole unit: a robot looking for its charging station.</p><div class="roadmap"><div class="roadmap-step"><strong>Part A</strong>RL basics</div><div class="roadmap-step"><strong>Part B</strong>MDP, γ, policy</div><div class="roadmap-step"><strong>Part C</strong>Values &amp; Bellman</div><div class="roadmap-step"><strong>Part D</strong>TD &amp; Q-learning</div><div class="roadmap-step"><strong>Part E</strong>Deep Q-Network</div></div></section>
+<section class="card" id="types"><div class="section-kicker">Slide 3</div><h2>Supervised vs Unsupervised vs Reinforcement</h2><p class="lead">Machine learning means a computer improves at a task using data. The three types differ in <strong>what the data looks like</strong> and <strong>what feedback the learner gets</strong>.</p><div class="mode-beginner-only"><div class="callout callout-eli10"><div class="callout-title"><span>Explain like I am 10</span><span class="aid-tag">Teaching aid</span></div><p><strong>Supervised:</strong> a teacher shows pictures and says "cat", "dog". <strong>Unsupervised:</strong> you get a box of toys and sort similar ones yourself. <strong>Reinforcement:</strong> you try things, and get a point or lose a point.</p></div></div><div class="table-wrap"><table><thead><tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr></thead><tbody><tr><td>Learns from</td><td>Labelled pairs (x, y)</td><td>Unlabelled data x</td><td>Experience (s, a, r, s′) it collects by acting</td></tr><tr><td>Feedback</td><td>The correct answer</td><td>None</td><td>A reward</td></tr><tr><td>Goal</td><td>Predict the label</td><td>Find hidden structure</td><td>Maximize cumulative reward</td></tr><tr><td>Data</td><td>Static, i.i.d.</td><td>Static, i.i.d.</td><td>Sequential; depends on the agent's own actions</td></tr><tr><td>Example</td><td>Spam detection</td><td>Customer segments</td><td>Robot finding a charging station</td></tr></tbody></table></div><p><strong>Terms:</strong> a <em>label</em> is the correct answer attached to an example. <em>i.i.d.</em> means "independent and identically distributed": each example is drawn from the same source and one example does not affect the next. <em>(s, a, r, s′)</em> means state, action, reward, next state.</p><div class="callout callout-exam"><div class="callout-title"><span>One line each</span><span class="aid-tag">Exam-ready</span></div><p>Supervised = learn from answers. Unsupervised = discover patterns. Reinforcement = learn from experience.</p></div></section>
+<section class="card" id="what"><div class="section-kicker">Slide 4</div><h2>What is Reinforcement Learning?</h2><div class="callout callout-ppt"><div class="callout-title"><span>Definition</span><span class="aid-tag">From the slides</span></div><p>Reinforcement Learning (RL) is an approach in which an <strong>agent learns by interacting with an environment</strong>. It receives <strong>rewards</strong> (positive or negative feedback) based on its actions. The objective is to learn a strategy (<strong>policy</strong>) that <strong>maximizes cumulative reward over time</strong>. No labelled data is given; the agent learns by trial and error.</p></div><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>A child learning to ride a bicycle tries, falls, adjusts and tries again. Nobody dictates every movement.</p><div class="table-wrap"><table><thead><tr><th>Bicycle</th><th>RL term</th></tr></thead><tbody><tr><td>The child</td><td>Agent</td></tr><tr><td>Bicycle, road, gravity</td><td>Environment</td></tr><tr><td>Lean, steer, pedal</td><td>Action</td></tr><tr><td>Staying up feels good, falling hurts</td><td>Reward / penalty</td></tr><tr><td>"When I tip left, steer left"</td><td>Policy</td></tr></tbody></table></div></div></div><div class="table-wrap"><table><thead><tr><th>Word</th><th>Simple meaning</th></tr></thead><tbody><tr><td>Agent</td><td>The learner or decision-maker</td></tr><tr><td>Environment</td><td>The surroundings the agent operates in</td></tr><tr><td>Action</td><td>Something the agent does</td></tr><tr><td>Reward</td><td>Feedback received after an action</td></tr></tbody></table></div><p><em>Cumulative</em> means added up over many steps, not just the next one.</p></section>
+<section class="card" id="different"><div class="section-kicker">Slide 5</div><h2>Four Things That Make RL Different</h2><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Meaning from the slide</th><th>Simple picture (teaching aid)</th></tr></thead><tbody><tr><td>Optimization</td><td>Find an optimal way to make decisions, giving the best (or at least very good) outcomes.</td><td>Not just any route: the best one.</td></tr><tr><td>Delayed consequences</td><td>A decision now can matter much later. It is hard to tell which action caused a later reward (<strong>credit assignment</strong>).</td><td>You lose a chess game at move 40 because of move 10.</td></tr><tr><td>Exploration</td><td>The agent learns only through the decisions it makes. It sees the reward only for the action it took (<strong>censored data</strong>).</td><td>You never learn the taste of the dish you did not order.</td></tr><tr><td>Generalization</td><td>A policy maps past experience to actions; it must work for situations not seen exactly before.</td><td>After learning on one road, ride on a new one.</td></tr></tbody></table></div><p>Supervised and unsupervised methods <strong>predict</strong> in a static setting. RL <strong>acts</strong> on its predictions, and its data comes as <strong>episodes</strong> (one full attempt from start to end) that the agent itself shapes, so samples are not i.i.d.</p><div class="callout callout-exam"><div class="callout-title"><span>Memory cue</span><span class="aid-tag">Exam-ready</span></div><p><strong>O-D-E-G</strong>: Optimization, Delayed consequences, Exploration, Generalization.</p></div></section>
+<section class="card" id="cycle"><div class="section-kicker">Slide 6</div><h2>The RL Learning Cycle</h2><p>Two things interact again and again: the <strong>agent</strong> (learner / decision-maker) and the <strong>environment</strong> (the system the agent interacts with).</p><div class="lab-box"><div class="lab-header"><span class="lab-title">Step through one time step (teaching aid)</span><button type="button" class="btn btn-primary" id="loopBtn">Next step</button></div><svg viewBox="0 0 640 250" class="diag" role="img" aria-label="Agent environment loop"><g class="lb" data-k="1"><rect x="240" y="20" width="160" height="56" rx="10"/><text x="320" y="54">Agent</text></g><g class="lb" data-k="3"><rect x="240" y="170" width="160" height="56" rx="10"/><text x="320" y="204">Environment</text></g><g class="le" data-k="2"><path d="M400 48 H520 V198 H408" marker-end="url(#ah)"/><text x="530" y="128">action aₜ</text></g><g class="le" data-k="4"><path d="M240 198 H120 V48 H232" marker-end="url(#ah)"/><text x="12" y="112">state sₜ₊₁</text><text x="12" y="134">reward rₜ₊₁</text></g><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg><p class="step-caption" id="loopCap">Press “Next step”.</p></div><ol class="b"><li>Agent observes the current state s<sub>t</sub>.</li><li>It takes an action a<sub>t</sub>.</li><li>Environment returns a reward r<sub>t+1</sub> and the next state s<sub>t+1</sub>.</li><li>The agent uses this experience, and the cycle repeats. This is a <strong>feedback loop</strong>.</li></ol><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>t</td><td>Current time step</td></tr><tr><td>s<sub>t</sub></td><td>State now</td></tr><tr><td>a<sub>t</sub></td><td>Action taken now</td></tr><tr><td>r<sub>t+1</sub></td><td>Reward that arrives after the action</td></tr><tr><td>s<sub>t+1</sub></td><td>State after the action</td></tr></tbody></table></div><p><em>How to read the diagram:</em> follow the arrows clockwise. The action goes down to the environment; the new state and reward come back up.</p><div class="callout callout-exam"><div class="callout-title"><span>Remember the order</span><span class="aid-tag">Exam-ready</span></div><p>State → Action → Reward + Next State → Repeat.</p></div></section>
+<section class="card" id="elements"><div class="section-kicker">Slide 7</div><h2>The Six Elements of RL (Robot Example)</h2><div class="table-wrap"><table><thead><tr><th>Element</th><th>Meaning</th><th>In the robot example</th></tr></thead><tbody><tr><td>States</td><td>Representation of the current world or environment of the task</td><td>Which room the robot is in: A, B, C, D, E, G</td></tr><tr><td>Actions</td><td>Something the agent can do to change the state</td><td>Up, Down, Left, Right</td></tr><tr><td>Reward function</td><td>Maps each state (or state-action pair) to a real number</td><td>+10 at G, −5 at the obstacle, −1 per step</td></tr><tr><td>Rewards</td><td>The utility the agent receives for performing the "right" actions</td><td>The number received after each move</td></tr><tr><td>Policy</td><td>Map from state space to action space; can be stochastic</td><td>"In A go Right, in B go Down"</td></tr><tr><td>Value function</td><td>Total expected reward starting from a state (or state-action pair)</td><td>How good it is to be in B, on the way to G</td></tr></tbody></table></div><div class="callout callout-warn"><div class="callout-title"><span>Do not mix these up</span><span class="aid-tag">Study note</span></div><p><strong>Reward function</strong> is the rule; <strong>reward</strong> is the number you actually get. <strong>Reward</strong> is immediate; <strong>value</strong> is long-term. <em>Stochastic</em> means involving chance.</p></div></section>
+<section class="card" id="examples"><div class="section-kicker">Slides 8–12 and 81</div><h2>RL Examples: Find Objective, State, Action, Reward</h2><details open><summary>1. Cart-Pole</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Objective</td><td>Balance a pole on top of a movable cart</td></tr><tr><td>State</td><td>Angle, angular speed, position, horizontal velocity</td></tr><tr><td>Action</td><td>Horizontal force applied on the cart</td></tr><tr><td>Reward</td><td>+1 at each time step if the pole is upright</td></tr></tbody></table></div><svg viewBox="0 0 300 150" class="diag small" role="img" aria-label="Cart pole"><path class="ln" d="M20 130H280M150 100L185 25"/><rect class="solid" x="110" y="100" width="80" height="22"/><circle class="solid" cx="185" cy="25" r="10"/><path class="ln" d="M192 111H250"/><text x="225" y="102">force</text></svg></div></details><details><summary>2. Robot locomotion</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Objective</td><td>Make the robot move forward</td></tr><tr><td>State</td><td>Angle and position of the joints</td></tr><tr><td>Action</td><td>Torques (turning forces) applied on the joints</td></tr><tr><td>Reward</td><td>+1 at each time step upright, plus forward movement</td></tr></tbody></table></div></div></details><details><summary>3. Atari games</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Objective</td><td>Complete the game with the highest score</td></tr><tr><td>State</td><td>Raw pixel inputs of the game screen</td></tr><tr><td>Action</td><td>Game controls, e.g. Left, Right, Up, Down</td></tr><tr><td>Reward</td><td>Score increase or decrease at each time step</td></tr></tbody></table></div></div></details><details><summary>4. Go (AlphaGo)</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Objective</td><td>Win the game</td></tr><tr><td>State</td><td>Position of all the pieces on the board</td></tr><tr><td>Action</td><td>Where to put the next piece down</td></tr><tr><td>Reward</td><td>+1 if the game is won at the end, 0 otherwise</td></tr></tbody></table></div><p>In March 2016 DeepMind's AlphaGo, trained with RL and deep networks, beat world champion Lee Sedol 4–1.</p></div></details><details><summary>5. Chatbots: RLHF (Reinforcement Learning from Human Feedback)</summary><div class="details-body"><div class="flow"><span class="node">1. Demonstrations</span><span class="arr">then →</span><span class="node">2. Reward model</span><span class="arr">then →</span><span class="node">3. RL fine-tuning</span></div><ol class="b"><li>People write good answers; the model is first trained on them (supervised).</li><li>People rank several answers; a model learns to score answers the way they would.</li><li>The chatbot generates answers and is updated (e.g. with PPO) to earn a higher reward-model score.</li></ol></div></details><h3>RL in the real world (slide 81)</h3><div class="table-wrap"><table><thead><tr><th>Area</th><th>Method named on the slide</th><th>Source named on the slide</th></tr></thead><tbody><tr><td>Atari games</td><td>Q-learning with CNNs (DQN)</td><td>Mnih et al. 2013</td></tr><tr><td>Go</td><td>AlphaGo beat Lee Sedol 4–1</td><td>2016</td></tr><tr><td>Walking</td><td>Policy gradients (TRPO + GAE)</td><td>Schulman et al. 2016</td></tr><tr><td>Robotic grasping</td><td>Q-learning from images (QT-Opt)</td><td>Kalashnikov et al. 2018</td></tr><tr><td>Chatbots</td><td>RLHF fine-tuning of language models</td><td>Ouyang et al. 2022</td></tr></tbody></table></div><p>All of them use states, actions, rewards, value functions and the Bellman update, scaled up with deep networks. PPO, TRPO, GAE and QT-Opt are only named in the slides; their working is not part of this unit's material.</p></section>
+<section class="card" id="proscons"><div class="section-kicker">From your Topic 1 lesson notes (not on a slide)</div><h2>Advantages and Limitations of RL</h2><h3>Advantages</h3><ol class="b"><li>Learns through experience without needing a labelled answer for every situation.</li><li>Can improve decisions through repeated interactions.</li><li>Can handle sequential decision-making problems.</li><li>Can optimize long-term outcomes.</li><li>Can learn strategies for complex environments.</li></ol><h3>Limitations</h3><ol class="b"><li>Requires many interactions or training episodes.</li><li>Designing a good reward function can be difficult.</li><li>Training can be computationally expensive.</li><li>Delayed rewards make it hard to tell which action caused success or failure.</li><li>Exploration can lead to mistakes and undesirable outcomes.</li></ol></section>
+<section class="card" id="mock1"><div class="section-kicker">Self-test</div><h2>Mock Test 1 (20 Marks)</h2><p class="lead">RL basics, MDP, discounting and the grid problem. Part A: 10 × 1 mark. Part B: 5 × 2 marks.</p><div class="mcq-header-bar"><div class="mcq-score-box" id="m1ScoreBox">Score: Not graded yet (Total: 20 Marks)</div><div class="btn-row"><button type="button" class="btn btn-primary" data-grade-quiz="m1">Grade Test</button><button type="button" class="btn" data-reveal-quiz="m1">Show All Answers</button><button type="button" class="btn" data-reset-quiz="m1">Reset</button></div></div><div id="m1QuizContainer"></div></section>
+<section class="card" id="toolkit"><div class="section-kicker">Prerequisites (teaching aid)</div><h2>Six Small Maths Ideas You Need First</h2><div class="table-wrap"><table><thead><tr><th>Idea</th><th>Meaning</th><th>Tiny illustration</th><th>Memory cue</th></tr></thead><tbody><tr><td>Probability P</td><td>Chance, from 0 (never) to 1 (certain). All possibilities add to 1.</td><td>Fair coin: P(heads) = 0.5</td><td>“How often?”</td></tr><tr><td>Conditional P(x | y)</td><td>Chance of x <em>given that</em> y is already true. “|” reads “given”.</td><td>P(wet road | rain)</td><td>“| = given”</td></tr><tr><td>Expectation E[ ]</td><td>Long-run average: each outcome × its probability, then add.</td><td>Win 10 or 0 with equal chance: 0.5×10 + 0.5×0 = 5</td><td>“weighted average”</td></tr><tr><td>Summation Σ</td><td>Add all the terms listed.</td><td>Σ over {1,2,3} = 6</td><td>“S for sum”</td></tr><tr><td>Powers γ²</td><td>Multiply γ by itself.</td><td>0.9² = 0.9×0.9 = 0.81</td><td>small number shrinks each time</td></tr><tr><td>max and argmax</td><td>max = the largest value. argmax = the choice that gives it.</td><td>Scores L=0, R=8: max = 8, argmax = R</td><td>“how big” vs “which one”</td></tr></tbody></table></div><p>A <strong>matrix</strong> is a table of numbers; entry (i, j) is row i, column j. The arrow <strong>←</strong> means “replace the old value with”. A star (as in V*, Q*, π*) means <strong>optimal</strong>.</p></section>
+<section class="card" id="mdp"><div class="section-kicker">Slides 13–15 and 26</div><h2>Markov Decision Process (MDP)</h2><p>To define RL problems mathematically we use a <strong>Markov Decision Process</strong>. Build it in three layers:</p><div class="flow"><span class="node">Markov Process<br><small>states + transitions</small></span><span class="arr">add rewards →</span><span class="node">Markov Reward Process</span><span class="arr">add actions →</span><span class="node">Markov Decision Process</span></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>What it has</th><th>Picture</th></tr></thead><tbody><tr><td>Markov Process (MP) / Markov Chain</td><td>All possible states form the <strong>state space</strong>. States are directly observable; sequences of observations form a chain. Future dynamics depend only on the current state (<strong>Markov property</strong>).</td><td>State transition table</td></tr><tr><td>Markov Reward Process (MRP)</td><td>Same as MP, plus the notion of rewards</td><td>Transition table + rewards table</td></tr><tr><td>Markov Decision Process (MDP)</td><td>Same as MRP, plus <strong>actions</strong></td><td>Transition table becomes a cube indexed (i, j, a), where a is the action</td></tr></tbody></table></div><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p><strong>Markov property:</strong> in chess, the current board is enough to choose the next move; how the pieces got there does not matter. Board = current state; past moves = history you can ignore. (This is a simplification of chess rules.)</p></div></div><h3>The 5-tuple (S, A, R, P, γ)</h3><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>S</td><td>Set of all possible states</td></tr><tr><td>A</td><td>Set of possible actions</td></tr><tr><td>R</td><td>Reward received after taking action a in state s</td></tr><tr><td>P</td><td>Transition probability: distribution over the next state given the state-action pair</td></tr><tr><td>γ</td><td>Discount factor: controls the importance of future rewards</td></tr></tbody></table></div><div class="callout callout-warn"><div class="callout-title"><span>Notation inconsistency in the slides</span><span class="aid-tag">Study note</span></div><p>Slide 15 writes 0 ≤ γ &lt; 1, but slide 19 writes 0 ≤ γ ≤ 1 and slide 20 explains that γ = 1 is fine when the total return is well-defined (for example finite episodes). Safe exam wording: “0 ≤ γ ≤ 1, with γ = 1 only when the return stays finite”.</p></div><h3>MDP rewards (slide 26)</h3><div class="formula">R<sub>t</sub> ~ ℛ(· | S<sub>t</sub>, A<sub>t</sub>)<br>Deterministic case: R<sub>t</sub> = r(S<sub>t</sub>, A<sub>t</sub>)</div><p>The first line says the reward is drawn from a distribution that depends on the current state and action (“~” reads “is drawn from”). For simplicity the slide then assumes the reward is fixed for each state-action pair.</p><div class="formula">Undiscounted return: G = R<sub>0</sub> + R<sub>1</sub> + R<sub>2</sub> + ⋯<br>Discounted return: G = R<sub>0</sub> + γR<sub>1</sub> + γ²R<sub>2</sub> + ⋯<br>Goal: maximize E[G]</div><details><summary>Slide question: when should R<sub>t</sub> depend on A<sub>t</sub>?</summary><div class="details-body"><p><em>Suggested answer (teaching aid):</em> in the charging robot, standing in D and going Right earns +10 (reaches G), but going Left earns −1. Same state, different action, different reward.</p></div></details><details><summary>Slide question: effect of large or small γ?</summary><div class="details-body"><p>Small γ: the agent is short-sighted. Large γ: later rewards matter much more. See the next section.</p></div></details><div class="callout callout-warn"><div class="callout-title"><span>Two indexing styles</span><span class="aid-tag">Study note</span></div><p>Slide 26 starts counting rewards at R<sub>0</sub>; slides 19 onwards write the first reward after time t as R<sub>t+1</sub>. The idea is the same: the first reward has weight 1.</p></div></section>
+<section class="card" id="return"><div class="section-kicker">Slides 16–21</div><h2>Reward vs Return and the Discount Factor γ</h2><div class="table-wrap"><table><thead><tr><th>Reward</th><th>Return</th></tr></thead><tbody><tr><td>Immediate feedback after an action</td><td>Cumulative discounted rewards from the current time step onward</td></tr></tbody></table></div><div class="mode-beginner-only"><div class="callout callout-eli10"><div class="callout-title"><span>Explain like I am 10</span><span class="aid-tag">Teaching aid</span></div><p>Reward is the one sweet you get now. Return is all the sweets you will collect from now on, where a sweet promised later counts for a bit less.</p></div></div><p>Delivery robot: −1 → −1 → +100. Without discounting, return = −1 − 1 + 100 = <strong>98</strong>.</p><h3>Why discount?</h3><p>Route A (2 steps): 0 → +100. Route B (5 steps): 0 → 0 → 0 → 0 → +100. With γ = 1 both returns are 100, so the agent has no reason to prefer the faster route.</p><div class="formula">G<sub>t</sub> = R<sub>t+1</sub> + γR<sub>t+2</sub> + γ²R<sub>t+3</sub> + …</div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>G<sub>t</sub></td><td>Return from time t</td></tr><tr><td>R<sub>t+k</sub></td><td>Reward received k steps ahead</td></tr><tr><td>γ</td><td>Hyperparameter chosen by the designer (a setting you choose, not learned), between 0 and 1</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Reward timing</th><th>Weight</th><th>Value of +100 with γ = 0.9</th></tr></thead><tbody><tr><td>Immediate</td><td>1</td><td>100</td></tr><tr><td>Next step</td><td>γ</td><td>90</td></tr><tr><td>Two steps later</td><td>γ²</td><td>81</td></tr><tr><td>Three steps later</td><td>γ³</td><td>72.9</td></tr></tbody></table></div><p>The actual rewards do not change; only their contribution to the return changes.</p><div class="table-wrap"><table><thead><tr><th>γ</th><th>Interpretation</th></tr></thead><tbody><tr><td>0</td><td>Only immediate reward matters</td></tr><tr><td>0.3</td><td>Future rewards lose weight rapidly</td></tr><tr><td>0.9</td><td>Future rewards receive considerable weight</td></tr><tr><td>1</td><td>All rewards receive equal weight (use when total return is well-defined, e.g. finite episodes)</td></tr></tbody></table></div><div class="lab-box"><div class="lab-header"><span class="lab-title">γ Lab: slide routes, your γ (teaching aid)</span></div><label class="slider-card">γ = <strong id="gVal">0.90</strong><input type="range" id="gRange" min="0" max="1" step="0.05" value="0.9"></label><div class="out" id="gOut" aria-live="polite"></div></div><p><strong>Route result at γ = 0.9:</strong> A = 90, B = 65.61, so choose A (full working in the <a href="#numericals-bank">Numericals bank</a>).</p></section>
+<section class="card" id="gamma"><div class="section-kicker">Slides 22–25</div><h2>Can a Delayed Reward Be Better?</h2><p><strong>Action A:</strong> +50 immediately, then finish. <strong>Action B:</strong> 0 immediately, +100 next step, then finish.</p><div class="formula">G(A) = 50 &nbsp;&nbsp; G(B) = γ × 100</div><div class="table-wrap"><table><thead><tr><th>γ</th><th>Return A</th><th>Return B</th><th>Preferred</th></tr></thead><tbody><tr><td>0</td><td>50</td><td>0</td><td>A</td></tr><tr><td>0.3</td><td>50</td><td>30</td><td>A</td></tr><tr><td>0.5</td><td>50</td><td>50</td><td>Either</td></tr><tr><td>0.6</td><td>50</td><td>60</td><td>B</td></tr><tr><td>0.9</td><td>50</td><td>90</td><td>B</td></tr><tr><td>1</td><td>50</td><td>100</td><td>B</td></tr></tbody></table></div><p>A high γ increases the importance of future rewards but never gives them <em>more</em> weight than immediate rewards.</p><h3>Alternative: negative step rewards (γ = 1)</h3><p>Route A: −1 + 100 = 99. Route B: −1 −1 −1 −1 + 100 = 96. Route A wins because extra steps reduce the return.</p><h3>Choosing γ</h3><p>There is no universal best γ.</p><ul class="b"><li><strong>Food delivery robot:</strong> earlier delivery may be desirable; discounting or step penalties can encourage it.</li><li><strong>Chess-playing agent:</strong> a high γ helps value a win many moves later, despite short-term sacrifices.</li><li>Select γ from the objective and time horizon, and evaluate performance experimentally.</li></ul></section>
+<section class="card" id="policy"><div class="section-kicker">Slide 27</div><h2>Policy: the Agent's Behaviour</h2><p>A <strong>policy</strong> defines how actions are chosen given a state.</p><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>Deterministic: “I always take the 8:00 bus.” Stochastic: “7 days in 10 I take the bus, 3 in 10 I walk.” Situation = state, choice = action, habit = policy.</p></div></div><div class="table-wrap"><table><thead><tr><th>Type</th><th>Description</th><th>Notation</th></tr></thead><tbody><tr><td>Deterministic</td><td>Always the same action for a given state</td><td>a = π(s)</td></tr><tr><td>Stochastic</td><td>Chooses actions from a probability distribution</td><td>π(a | s)</td></tr></tbody></table></div><div class="formula">Goal: find π* that maximizes E[ Σ<sub>t≥0</sub> γ<sup>t</sup> r<sub>t</sub> ]</div><p>Read it as: the best policy π* gives the largest average (E) of the added-up (Σ), discounted (γ<sup>t</sup>) rewards (r<sub>t</sub>).</p></section>
+<section class="card" id="problem"><div class="section-kicker">Slides 28–36 · full source problem</div><h2>Problem: Robot Finding a Charging Station</h2><div class="callout callout-ppt"><div class="callout-title"><span>Question (slides 28–31)</span><span class="aid-tag">From the slides</span></div><p>A robot starts in Room A and must reach charging station G, avoiding obstacles and taking as few steps as possible. It can move in four directions. Its wheels may slip. Initially it does not know the best route.</p><p>(1) Identify S. (2) Identify A. (3) Construct four transition matrices. (4) Construct R(s,a). (5) Suggest a policy. Also: what is P(B | A, Right)?</p></div><div class="grid3"><div class="room "><b>A</b><span>Start room</span></div><div class="room "><b>B</b><span>Corridor</span></div><div class="room "><b>C</b><span>Office</span></div><div class="room "><b>D</b><span>Junction</span></div><div class="room goal"><b>G</b><span>Charging station</span></div><div class="room bad"><b>E</b><span>Obstacle</span></div></div><h3>Fixed assumptions</h3><ul class="b"><li>At A, Right reaches B with probability 0.8 and D with probability 0.2.</li><li>All other valid moves have probability 1.</li><li>Moving outside the grid: stay in the current state with probability 1.</li><li>G is terminal (represented as absorbing: it only leads to itself). E is nonterminal: the robot can move out of E.</li></ul><div class="table-wrap"><table><thead><tr><th>Event</th><th>Reward</th></tr></thead><tbody><tr><td>Reaches G (episode ends)</td><td>+10</td></tr><tr><td>Enters obstacle E</td><td>−5</td></tr><tr><td>Moves to an ordinary state</td><td>−1</td></tr><tr><td>Blocked movement (stays)</td><td>−1</td></tr><tr><td>After reaching terminal G</td><td>0</td></tr><tr><td>Discount factor γ</td><td>0.9</td></tr></tbody></table></div><p>The +10 is received on <em>entering</em> G, not for remaining there.</p><div class="lab-box"><div class="lab-header"><span class="lab-title">Try a move (teaching aid): see next state, probability and reward</span></div><div class="btn-row"><label>State <select id="mvS"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>G</option></select></label><label>Action <select id="mvA"><option>Up</option><option>Down</option><option>Left</option><option selected>Right</option></select></label></div><div class="out" id="mvOut" aria-live="polite"></div></div><h3>Steps 1 and 2: spaces</h3><div class="formula">S = {A, B, C, D, E, G}<br>A = {Up, Down, Left, Right}</div><h3>Step 3: transition matrices</h3><div class="formula">P<sup>a</sup>(i, j) = P(next state = j | current state = i, action = a)</div><p><strong>How to fill one row:</strong> stand in room i on the grid, make move a, see where you land, put the probability in that column, put 0 elsewhere. Every row must add to 1.</p><details><summary>Worked rows (teaching expansion)</summary><div class="details-body"><ol class="b"><li>Row A, Up: there is no room above A, so stay: P(A→A) = 1.</li><li>Row E, Up: the room above E is C: P(E→C) = 1.</li><li>Row B, Down: below B is G: P(B→G) = 1.</li><li>Row A, Right: slip rule: 0.8 to B and 0.2 to D. Check 0.8 + 0.2 = 1.</li><li>Row G, any action: absorbing: P(G→G) = 1.</li></ol></div></details><div class="mats"><div><h4>Up</h4><div class="table-wrap"><table><thead><tr><th>From \ To</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>G</th></tr></thead><tbody><tr><td><b>A</b></td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>C</b></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>D</b></td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>E</b></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>G</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div></div><div><h4>Down</h4><div class="table-wrap"><table><thead><tr><th>From \ To</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>G</th></tr></thead><tbody><tr><td><b>A</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td><b>C</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>D</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td><b>E</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>G</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div></div><div><h4>Left</h4><div class="table-wrap"><table><thead><tr><th>From \ To</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>G</th></tr></thead><tbody><tr><td><b>A</b></td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>C</b></td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>D</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td><b>E</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td><b>G</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div></div><div><h4>Right</h4><div class="table-wrap"><table><thead><tr><th>From \ To</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>G</th></tr></thead><tbody><tr><td><b>A</b></td><td>0</td><td>0.8</td><td>0</td><td>0.2</td><td>0</td><td>0</td></tr><tr><td><b>B</b></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>C</b></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>D</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td><b>E</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td><b>G</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div></div></div><div class="callout callout-exam"><div class="callout-title"><span>Answer to the slide question</span><span class="aid-tag">Exam-ready</span></div><p>P(B | A, Right) = <strong>0.8</strong>.</p></div><h4>Every matrix row and every reward, worked out (24 cases)</h4><p>Each “next state” gives the 1 (or 0.8 and 0.2) in that row of the matrix; every other cell in the row is 0.</p><details><summary>Action Up: all six states</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>From</th><th>Where does it go, and why</th><th>Next state</th><th>Reward reason</th><th>R(s,Up)</th></tr></thead><tbody><tr><td><b>A</b></td><td>no room above A: stay</td><td>A (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>B</b></td><td>no room above B: stay</td><td>B (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>C</b></td><td>no room above C: stay</td><td>C (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>D</b></td><td>A is above D</td><td>A (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>E</b></td><td>C is above E</td><td>C (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>G</b></td><td>G is terminal (absorbing)</td><td>G (prob. 1)</td><td>no reward after the episode ends</td><td><b>0</b></td></tr></tbody></table></div></div></details><details><summary>Action Down: all six states</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>From</th><th>Where does it go, and why</th><th>Next state</th><th>Reward reason</th><th>R(s,Down)</th></tr></thead><tbody><tr><td><b>A</b></td><td>D is below A</td><td>D (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>B</b></td><td>G is below B</td><td>G (prob. 1)</td><td>enters G</td><td><b>10</b></td></tr><tr><td><b>C</b></td><td>E is below C</td><td>E (prob. 1)</td><td>enters obstacle E</td><td><b>−5</b></td></tr><tr><td><b>D</b></td><td>no room below D: stay</td><td>D (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>E</b></td><td>no room below E: stay</td><td>E (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>G</b></td><td>G is terminal (absorbing)</td><td>G (prob. 1)</td><td>no reward after the episode ends</td><td><b>0</b></td></tr></tbody></table></div></div></details><details><summary>Action Left: all six states</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>From</th><th>Where does it go, and why</th><th>Next state</th><th>Reward reason</th><th>R(s,Left)</th></tr></thead><tbody><tr><td><b>A</b></td><td>no room to the left of A: stay</td><td>A (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>B</b></td><td>A is to the left of B</td><td>A (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>C</b></td><td>B is to the left of C</td><td>B (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>D</b></td><td>no room to the left of D: stay</td><td>D (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>E</b></td><td>G is to the left of E</td><td>G (prob. 1)</td><td>enters G</td><td><b>10</b></td></tr><tr><td><b>G</b></td><td>G is terminal (absorbing)</td><td>G (prob. 1)</td><td>no reward after the episode ends</td><td><b>0</b></td></tr></tbody></table></div></div></details><details><summary>Action Right: all six states</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>From</th><th>Where does it go, and why</th><th>Next state</th><th>Reward reason</th><th>R(s,Right)</th></tr></thead><tbody><tr><td><b>A</b></td><td>slip rule; 0.8 + 0.2 = 1</td><td>B (0.8), D (0.2)</td><td>both B and D are ordinary: 0.8×(−1) + 0.2×(−1) = −1</td><td><b>−1</b></td></tr><tr><td><b>B</b></td><td>C is to the right of B</td><td>C (prob. 1)</td><td>moves to an ordinary state</td><td><b>−1</b></td></tr><tr><td><b>C</b></td><td>no room to the right of C: stay</td><td>C (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>D</b></td><td>G is to the right of D</td><td>G (prob. 1)</td><td>enters G</td><td><b>10</b></td></tr><tr><td><b>E</b></td><td>no room to the right of E: stay</td><td>E (prob. 1)</td><td>blocked move</td><td><b>−1</b></td></tr><tr><td><b>G</b></td><td>G is terminal (absorbing)</td><td>G (prob. 1)</td><td>no reward after the episode ends</td><td><b>0</b></td></tr></tbody></table></div></div></details><h3>Step 4: reward matrix R(s,a)</h3><div class="table-wrap"><table><thead><tr><th>State</th><th>Up</th><th>Down</th><th>Left</th><th>Right</th></tr></thead><tbody><tr><td>A</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td></tr><tr><td>B</td><td>−1</td><td>10</td><td>−1</td><td>−1</td></tr><tr><td>C</td><td>−1</td><td>−5</td><td>−1</td><td>−1</td></tr><tr><td>D</td><td>−1</td><td>−1</td><td>−1</td><td>10</td></tr><tr><td>E</td><td>−1</td><td>−1</td><td>10</td><td>−1</td></tr><tr><td>G</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><ul class="b"><li>R(B, Down) = +10: enters G.</li><li>R(C, Down) = −5: enters the obstacle E.</li><li>R(E, Down) = −1: blocked.</li><li>Both outcomes of Right at A give −1.</li><li>Row G is all 0: no further reward.</li></ul><h3>Step 5: one possible deterministic policy</h3><div class="table-wrap"><table><thead><tr><th>State</th><th>Action</th><th>Reason</th></tr></thead><tbody><tr><td>A</td><td>Right</td><td>Reaches B or D; both lead toward G</td></tr><tr><td>B</td><td>Down</td><td>Reaches G</td></tr><tr><td>C</td><td>Left</td><td>Reaches B and avoids E</td></tr><tr><td>D</td><td>Right</td><td>Reaches G</td></tr><tr><td>E</td><td>Left</td><td>Reaches G</td></tr><tr><td>G</td><td>None</td><td>Terminal state</td></tr></tbody></table></div><details><summary>Why each policy action was chosen</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>State</th><th>Reasoning</th></tr></thead><tbody><tr><td>A</td><td>Right: B or D (both −1). From B, Down gives +10; from D, Right gives +10. So both outcomes lead to G.</td></tr><tr><td>B</td><td>Down enters G: +10. The other three moves give −1.</td></tr><tr><td>C</td><td>Left goes to B (−1), then Down gives +10. Down would enter E (−5). Up and Right are blocked (−1).</td></tr><tr><td>D</td><td>Right enters G: +10. The other three moves give −1.</td></tr><tr><td>E</td><td>Left enters G: +10. The other three moves give −1.</td></tr><tr><td>G</td><td>Terminal: no action.</td></tr></tbody></table></div></div></details><div class="callout callout-warn"><div class="callout-title"><span>Why “one possible”</span><span class="aid-tag">Study note</span></div><p>Other policies can be just as good: for example, Down at A also reaches D, then Right reaches G. (Teaching observation from the grid.)</p></div></section>
+<section class="card" id="value"><div class="section-kicker">Slides 37–41</div><h2>Why Do We Need State Values?</h2><p>Policy: Right at A, Down at B (this route is treated as deterministic: A really goes to B).</p><div class="flow"><span class="node">A · Start</span><span class="arr">−1 →</span><span class="node">B · Corridor</span><span class="arr">+10 →</span><span class="node">G · Goal (terminal)</span></div><div class="table-wrap"><table><thead><tr><th>Start</th><th>Moves to G</th><th>Discounted return (γ = 0.9)</th></tr></thead><tbody><tr><td>A</td><td>Two</td><td>−1 + 0.9(10) = 8</td></tr><tr><td>B</td><td>One</td><td>10</td></tr></tbody></table></div><p>For this route, being at B is more beneficial.</p><div class="mode-beginner-only"><div class="callout callout-eli10"><div class="callout-title"><span>Explain like I am 10</span><span class="aid-tag">Teaching aid</span></div><p>Value asks: “If I stand here and keep following my plan, how many points will I end up with in total?”</p></div></div><h3>Value is not the immediate reward</h3><p>At A, moving Right gives −1, yet V(A) = 8. A negative immediate reward does not imply a low state value.</p><h3>Why is V(G) = 0?</h3><p>The +10 is earned on the move from B to G. Once at G the episode is finished and no rewards remain, so <strong>V(G) = 0, not +10</strong>.</p><h3>Definitions (slides 40–41)</h3><div class="formula">V<sup>π</sup>(s) = E<sub>π</sub>[ G<sub>t</sub> | S<sub>t</sub> = s ] = E[ Σ<sub>t≥0</sub> γ<sup>t</sup> r<sub>t</sub> | s<sub>0</sub> = s, π ]<br>Q<sup>π</sup>(s,a) = E<sub>π</sub>[ G<sub>t</sub> | S<sub>t</sub> = s, A<sub>t</sub> = a ] = E[ Σ<sub>t≥0</sub> γ<sup>t</sup> r<sub>t</sub> | s<sub>0</sub> = s, a<sub>0</sub> = a, π ]</div><ul class="b"><li><strong>How good is a state?</strong> V: expected cumulative reward from s, following π.</li><li><strong>How good is a state-action pair?</strong> Q: take a in s first, then follow π.</li></ul></section>
+<section class="card" id="v-example"><div class="section-kicker">Slide 42</div><h2>Example: the Value of a State Depends on the Policy</h2><p>From state 1 you can go right (reward 1.0, ends) or down (reward 2.0) and then right (reward −20, ends). γ = 1.</p><svg viewBox="0 0 520 220" class="diag" role="img" aria-label="Four state example"><g class="lb"><rect x="30" y="20" width="110" height="44" rx="8"/><text x="85" y="48">1 start</text></g><g class="lb"><rect x="360" y="20" width="110" height="44" rx="8"/><text x="415" y="48">2 end</text></g><g class="lb"><rect x="30" y="150" width="110" height="44" rx="8"/><text x="85" y="178">3</text></g><g class="lb"><rect x="360" y="150" width="110" height="44" rx="8"/><text x="415" y="178">4 end</text></g><path class="ln" d="M140 42H358M85 64V148M140 172H358"/><text x="235" y="34">right: 1.0</text><text x="95" y="112">down: 2.0</text><text x="225" y="164">right: −20</text></svg><div class="table-wrap"><table><thead><tr><th>Policy at state 1</th><th>Value V(1)</th></tr></thead><tbody><tr><td>Always right</td><td>1.0</td></tr><tr><td>Always down, then right</td><td>2.0 + (−20) = −18</td></tr><tr><td>50% right / 50% down</td><td>0.5×1.0 + 0.5×(−18) = −8.5</td></tr><tr><td>10% right / 90% down</td><td>0.1×1.0 + 0.9×(−18) = −16.1</td></tr></tbody></table></div><div class="lab-box"><div class="lab-header"><span class="lab-title">Policy mixer (teaching aid)</span></div><label class="slider-card">Chance of going right: <strong id="pVal">50%</strong><input type="range" id="pRange" min="0" max="100" step="5" value="50"></label><div class="out" id="pOut" aria-live="polite"></div></div><p>Note the trap: “down” pays +2 first but is terrible overall.</p></section>
+<section class="card" id="qvalue"><div class="section-kicker">Slides 43–48 (44 and 48 are hidden slides)</div><h2>Why V Alone Is Not Enough: Q(s,a)</h2><p>Suppose V*(A) = 8 and four moves are possible. The number 8 does not say <em>which</em> move produces it. So we score each action separately.</p><div class="formula">Q<sup>π</sup>(s, a) = E<sub>π</sub>[ G<sub>t</sub> | S<sub>t</sub> = s, A<sub>t</sub> = a ]</div><div class="table-wrap"><table><thead><tr><th>V(s): value of a state</th><th>Q(s,a): value of an action</th></tr></thead><tbody><tr><td>Expected return from state s. Enough to judge states, but to choose an action you also need to know where each action leads.</td><td>Expected return of taking a in s. Choosing is easy: pick the largest Q. This gives Q-learning its name.</td></tr></tbody></table></div><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>V is the rating of a food court. Q is the rating of each stall in it. To decide what to eat, you need the stall ratings. (Food court = state, stall = action.)</p></div></div><h3>One entry per action</h3><div class="flow"><span class="node">A · Start</span><span class="arr">−1 →</span><span class="node">B · Corridor</span><span class="arr">+10 →</span><span class="node">G · Goal (terminal)</span></div><div class="formula">Q*(A, Right) = −1 + 0.9(10) = 8<br>Q*(B, Down) = 10 + 0.9(0) = 10</div><p>These are long-term values, not immediate rewards.</p><h3>Choosing with Q-values (slide 46)</h3><div class="table-wrap"><table><thead><tr><th>Q(A, Up)</th><th>Q(A, Down)</th><th>Q(A, Left)</th><th>Q(A, Right)</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>0</td><td><b>8</b></td></tr></tbody></table></div><p><strong>Greedy action:</strong> Right (largest estimate). Greedy selection <em>exploits</em> current knowledge.</p><h3>How V and Q are related</h3><div class="formula">V<sup>π</sup>(s) = Σ<sub>a</sub> π(a | s) Q<sup>π</sup>(s, a)<br>V*(s) = max<sub>a</sub> Q*(s, a)</div><p>Right with probability 0.75 (Q = 8), Down with 0.25 (Q = 2, illustrative): V<sup>π</sup>(A) = 0.75(8) + 0.25(2) = 6.5. V averages actions under a policy; optimal V takes the best action.</p><details><summary>Check your understanding (slide 48)</summary><div class="details-body"><p>The robot is at A and has not chosen an action. Which function evaluates A under its policy? <b>V<sup>π</sup>(A)</b>. Which evaluates choosing Right at A? <b>Q<sup>π</sup>(A, Right)</b>.</p></div></details></section>
+<section class="card" id="bellman"><div class="section-kicker">Slides 49–55</div><h2>The Bellman Equation</h2><p>A return can contain many rewards. Instead of adding them all, use <strong>one immediate reward + the return from the next state</strong>. This relates a long-term quantity to a one-step quantity.</p><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>Distance from home to college = distance to the next bus stop + distance from that stop to college. Next stop = next state; remaining distance = value of the next state.</p></div></div><h3>Derivation: return recursion, line by line</h3><p><em>Need:</em> the distributive law ab + ac = a(b + c), and γ² = γ·γ.</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Line</th><th>Why it is valid</th></tr></thead><tbody><tr><td>1</td><td>G<sub>t</sub> = R<sub>t+1</sub> + γR<sub>t+2</sub> + γ²R<sub>t+3</sub> + γ³R<sub>t+4</sub> + …</td><td>Definition of return</td></tr><tr><td>2</td><td>G<sub>t</sub> = R<sub>t+1</sub> + γ·R<sub>t+2</sub> + γ·γR<sub>t+3</sub> + γ·γ²R<sub>t+4</sub> + …</td><td>Powers: γ² = γ·γ, γ³ = γ·γ² (teaching expansion)</td></tr><tr><td>3</td><td>G<sub>t</sub> = R<sub>t+1</sub> + γ(R<sub>t+2</sub> + γR<sub>t+3</sub> + γ²R<sub>t+4</sub> + …)</td><td>Factor γ out (distributive law)</td></tr><tr><td>4</td><td>G<sub>t+1</sub> = R<sub>t+2</sub> + γR<sub>t+3</sub> + γ²R<sub>t+4</sub> + …</td><td>Line 1 written for time t+1 (teaching expansion)</td></tr><tr><td>5</td><td><b>G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub></b></td><td>Substitute line 4 into line 3</td></tr></tbody></table></div><p>Robot check (γ = 0.9, route A → B → G): G<sub>1</sub> = 10, then G<sub>0</sub> = −1 + 0.9×10 = −1 + 9 = 8. Same result without re-expanding the sequence.</p><h3>Bellman expectation equation</h3><div class="formula">V<sup>π</sup>(s) = E<sub>π</sub>[ R<sub>t+1</sub> + γV<sup>π</sup>(S<sub>t+1</sub>) | S<sub>t</sub> = s ]</div><details><summary>From recursion to Bellman (teaching expansion)</summary><div class="details-body"><ol class="b"><li>Start with the definition V<sup>π</sup>(s) = E<sub>π</sub>[G<sub>t</sub> | S<sub>t</sub> = s].</li><li>Substitute G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub>.</li><li>Inside the expectation, the average of G<sub>t+1</sub> from wherever we land, S<sub>t+1</sub>, is by definition V<sup>π</sup>(S<sub>t+1</sub>). This step uses the Markov property: only the state we are in matters.</li><li>Result: V<sup>π</sup>(s) = E<sub>π</sub>[R<sub>t+1</sub> + γV<sup>π</sup>(S<sub>t+1</sub>) | S<sub>t</sub> = s].</li></ol></div></details><ul class="b"><li><strong>Current value</strong> = immediate reward + discounted next value.</li><li><strong>Expectation</strong>: average over actions chosen by π and possible environment outcomes.</li><li><strong>Purpose</strong>: evaluate a given policy, not necessarily the optimal one.</li></ul><h3>Terminal boundary</h3><div class="formula">V<sup>π</sup>(G) = 0<br>V<sup>π</sup>(B) = 10 + 0.9(0) = 10<br>V<sup>π</sup>(A) = −1 + 0.9(10) = 8</div><p>Known terminal values anchor the calculation: work backwards from the goal.</p><h3>Bellman optimality equation</h3><div class="formula">Q*(s, a) = E[ r + γ max<sub>a′</sub> Q*(s′, a′) ]</div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>s, a</td><td>Current state and action</td></tr><tr><td>r</td><td>Immediate reward</td></tr><tr><td>s′</td><td>Next state (read “s prime”)</td></tr><tr><td>a′</td><td>An action available in s′</td></tr><tr><td>max<sub>a′</sub></td><td>Take the best next action</td></tr><tr><td>γ</td><td>Discount factor</td></tr></tbody></table></div><p>If the optimal values of the next state are known, the best plan is the action that maximizes r + γQ*(s′, a′).</p><h3>Why max?</h3><p>At B: Up = 3, Down = 10, Left = 2, Right = 1, so max Q(B, a′) = 10. Then Q*(A, Right) = −1 + 0.9(10) = 8 (if these are optimal values). <strong>The max is over the next action, not over next states.</strong> Chance over next states is handled by E.</p></section>
+<section class="card" id="td"><div class="section-kicker">Slides 56–62</div><h2>Temporal Difference (TD) Learning</h2><p>A new robot does not know the true values. So it: <strong>initialises</strong> estimates (often 0), gets <strong>experience</strong> (reward and next state), and <strong>updates</strong> the old estimate using the current estimate of the next state. Learning an estimate from another estimate is called <strong>bootstrapping</strong>.</p><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>You guess a trip takes 30 minutes. Halfway, traffic tells you to revise now, without waiting to arrive. First guess = old estimate; new information + rest-of-trip guess = target; the gap = TD error.</p></div></div><div class="table-wrap"><table><thead><tr><th>Monte Carlo</th><th>Temporal Difference</th></tr></thead><tbody><tr><td>Waits until the episode ends; uses the actual return of the completed journey</td><td>Updates immediately after one step; uses the reward and the current estimate of the next state</td></tr></tbody></table></div><h3>Why the name?</h3><p><strong>Temporal</strong>: information from successive time steps. <strong>Difference</strong>: between the new target and the old prediction.</p><div class="formula">V(S<sub>t</sub>) ← V(S<sub>t</sub>) + α [ R<sub>t+1</sub> + γV(S<sub>t+1</sub>) − V(S<sub>t</sub>) ]<br>TD error δ = R<sub>t+1</sub> + γV(S<sub>t+1</sub>) − V(S<sub>t</sub>)</div><div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>V(S<sub>t</sub>)</td><td>Current estimate of the value of state S<sub>t</sub></td></tr><tr><td>R<sub>t+1</sub></td><td>Reward received after the action</td></tr><tr><td>γV(S<sub>t+1</sub>)</td><td>Discounted value of the next state</td></tr><tr><td>α</td><td>Learning rate: how fast we update</td></tr><tr><td>δ</td><td>How wrong the current estimate is</td></tr></tbody></table></div><div class="callout callout-exam"><div class="callout-title"><span>In words</span><span class="aid-tag">Exam-ready</span></div><p>New value = old value + α × (target − old value).</p></div><div class="lab-box"><div class="lab-header"><span class="lab-title">TD stepper: A → B → G, α = 0.5, γ = 0.9</span><div class="btn-row"><button type="button" class="btn btn-primary" id="tdStep">Take next step</button><button type="button" class="btn" id="tdReset">Reset</button></div></div><div class="out" id="tdOut" aria-live="polite"></div><p class="sidebar-note">The first three updates match slide 62. Later presses repeat the same rule (teaching aid).</p></div></section>
+<section class="card" id="qlearning"><div class="section-kicker">Slides 63–65</div><h2>Q-Learning</h2><p>Algorithms that can learn a policy named on slide 63: <strong>Q-Learning, SARSA, Deep Q-Network (DQN), Policy Gradient, Actor–Critic</strong>. This unit teaches Q-Learning and DQN; the others are only named.</p><div class="callout callout-ppt"><div class="callout-title"><span>Definition</span><span class="aid-tag">From the slides</span></div><p>Q-Learning is an RL algorithm that lets an agent learn the best action in each state by interacting with an environment and receiving rewards or penalties.</p></div><div class="formula">Bellman optimality (what correct values satisfy): Q*(s,a) = E[ r + γ max<sub>a′</sub> Q*(s′,a′) ]<br>Q-learning update (how we learn them): Q(s,a) ← Q(s,a) + α [ r + γ max<sub>a′</sub> Q(s′,a′) − Q(s,a) ]</div><div class="table-wrap"><table><thead><tr><th>Piece</th><th>Meaning</th></tr></thead><tbody><tr><td>Q(s,a) on the right</td><td>Old estimate</td></tr><tr><td>r + γ max<sub>a′</sub> Q(s′,a′)</td><td>Target</td></tr><tr><td>target − old</td><td>Error</td></tr><tr><td>α</td><td>Fraction of the error we correct</td></tr></tbody></table></div><details open><summary>Equivalent “blend” form, derived line by line</summary><div class="details-body"><ol class="b"><li>Q ← Q + α(T − Q), writing T = r + γ max Q′.</li><li>Distribute α: Q ← Q + αT − αQ.</li><li>Group the Q terms: Q ← (Q − αQ) + αT.</li><li>Factor Q: Q ← (1 − α)Q + α(r + γ max Q′).</li></ol><p>So the new value is a blend of old and new.</p></div></details><h3>Algorithm (tabular Q-learning)</h3><p><strong>Input:</strong> states, actions, α, γ, ε. <strong>Output:</strong> a filled Q-table mapping each (state, action) to a Q-value. Training the Q-function means filling this table by interacting.</p><pre class="code">Initialize Q(s, a) = 0 for all s, a
+For each episode:
+    Start in the initial state s
+    Repeat until s is terminal:
+        Choose a from s (ε-greedy on Q)
+        Take a; observe r and s′
+        Q(s,a) ← Q(s,a) + α[r + γ maxₐ′ Q(s′,a′) − Q(s,a)]
+        s ← s′
+Stop when the Q-values stop changing</pre><div class="flow"><span class="node">State s</span><span class="arr">ε-greedy →</span><span class="node">Action a</span><span class="arr">environment →</span><span class="node">r, s′</span><span class="arr">update →</span><span class="node">Q(s,a)</span><span class="arr">s ← s′ →</span><span class="node">repeat</span></div></section>
+<section class="card" id="egreedy"><div class="section-kicker">Slide 66</div><h2>ε-greedy: Explore or Exploit?</h2><p>If the robot always takes the highest Q-value, how will it discover a better route? This is the <strong>exploration–exploitation dilemma</strong>.</p><div class="table-wrap"><table><thead><tr><th>With probability ε: explore</th><th>With probability 1 − ε: exploit</th></tr></thead><tbody><tr><td>Choose a random action</td><td>Choose the action with the highest Q-value</td></tr></tbody></table></div><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>Mostly order your favourite dish (exploit); sometimes try a new one (explore).</p></div></div><div class="splitbar"><span style="width:20%">20% random</span><span style="width:80%">80% best known</span></div><p>Example ε = 0.2 as above. ε is often decreased as training goes on.</p><div class="callout callout-warn"><div class="callout-title"><span>Small clarification</span><span class="aid-tag">Study note</span></div><p>A random pick can also land on the best action. With 4 actions and ε = 0.2, the best one is actually chosen with 0.8 + 0.2/4 = 0.85. This is a teaching illustration, assuming the random pick is over all four actions.</p></div><div class="lab-box"><div class="lab-header"><span class="lab-title">Watch a Q-table fill up (teaching aid on the slide grid, α = 0.5, γ = 0.9)</span></div><div class="btn-row"><label>ε <select id="qEps"><option>0</option><option selected>0.2</option><option>0.5</option><option>1</option></select></label><button type="button" class="btn btn-primary" data-run="1">Run 1 episode</button><button type="button" class="btn" data-run="50">Run 50</button><button type="button" class="btn" id="qReset">Reset</button></div><div class="out" id="qInfo" aria-live="polite"></div><div class="table-wrap" id="qTable"></div><p class="sidebar-note">Simulation of the source algorithm and reward rules, not a source numerical. Ties are broken at random; an episode is cut off after 50 moves.</p></div></section>
+<section class="card" id="rooms"><div class="section-kicker">Q-Learning Solved Example 1 · all 23 slides</div><h2>Solved Example: Five Rooms and a Way Out</h2><div class="callout callout-ppt"><div class="callout-title"><span>Problem (slides 3–4)</span><span class="aid-tag">From the slides</span></div><p>A building has 5 rooms numbered 0–4. Outside is treated as one big room, numbered 5. Doors join 0–4, 1–3, 1–5, 2–3, 3–4 and 4–5. An agent dropped into any room must learn the best route outside. A move straight into the goal earns 100 (including 5 → 5); every other allowed move earns 0. γ = 0.8.</p></div><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln" d="M60 190L250 190"/><path class="ln" d="M250 30L250 110"/><path class="ln" d="M250 30L420 110"/><path class="ln" d="M60 110L250 110"/><path class="ln" d="M250 110L250 190"/><path class="ln" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb "><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><h3>What is asked / given / find</h3><div class="table-wrap"><table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Asked</td><td>The best route outside from every room</td></tr><tr><td>Given</td><td>Rooms 0–5, the six doors, rewards, γ = 0.8</td></tr><tr><td>Find</td><td>The Q-table, then the policy</td></tr><tr><td>States</td><td>s ∈ {0,1,2,3,4,5}; 5 is the goal</td></tr><tr><td>Actions</td><td>“Go to room j”; staying 5 → 5 is allowed</td></tr></tbody></table></div><h3>Step 0: build R from the doors</h3><p>Rule for each cell R(s, a): if there is no door from s to a, write −1 (not allowed). If there is a door and a = 5, write 100. If there is a door and a ≠ 5, write 0. The only “stay” allowed is 5 → 5, worth 100.</p><details open><summary>All six rows of R, one by one</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Row s</th><th>Doors / moves from s</th><th>Entries of 0 or more</th><th>All other columns</th></tr></thead><tbody><tr><td>0</td><td>0→4</td><td>R(0,4) = 0</td><td>−1</td></tr><tr><td>1</td><td>1→3, 1→5</td><td>R(1,3) = 0, R(1,5) = 100</td><td>−1</td></tr><tr><td>2</td><td>2→3</td><td>R(2,3) = 0</td><td>−1</td></tr><tr><td>3</td><td>3→1, 3→2, 3→4</td><td>R(3,1) = 0, R(3,2) = 0, R(3,4) = 0</td><td>−1</td></tr><tr><td>4</td><td>4→0, 4→3, 4→5</td><td>R(4,0) = 0, R(4,3) = 0, R(4,5) = 100</td><td>−1</td></tr><tr><td>5</td><td>5→1, 5→4, 5→5</td><td>R(5,1) = 0, R(5,4) = 0, R(5,5) = 100</td><td>−1</td></tr></tbody></table></div></div></details><div class="table-wrap"><table><thead><tr><th>R: s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>-1</td><td>-1</td><td>-1</td><td>-1</td><td>0</td><td>-1</td></tr><tr><td><b>1</b></td><td>-1</td><td>-1</td><td>-1</td><td>0</td><td>-1</td><td>100</td></tr><tr><td><b>2</b></td><td>-1</td><td>-1</td><td>-1</td><td>0</td><td>-1</td><td>-1</td></tr><tr><td><b>3</b></td><td>-1</td><td>0</td><td>0</td><td>-1</td><td>0</td><td>-1</td></tr><tr><td><b>4</b></td><td>0</td><td>-1</td><td>-1</td><td>0</td><td>-1</td><td>100</td></tr><tr><td><b>5</b></td><td>-1</td><td>0</td><td>-1</td><td>-1</td><td>0</td><td>100</td></tr></tbody></table></div><h3>Which update rule, and why</h3><div class="formula">Q(s,a) ← r + γ · max<sub>a′</sub> Q(s′,a′)</div><p>This looks shorter than the rule in section D2. It is the same rule with learning rate α = 1:</p><ol class="b"><li>General rule: Q(s,a) ← Q(s,a) + α [ r + γ max Q(s′,a′) − Q(s,a) ].</li><li>Put α = 1: Q(s,a) ← Q(s,a) + r + γ max Q(s′,a′) − Q(s,a).</li><li>Q(s,a) − Q(s,a) = 0.</li><li>Left with: Q(s,a) ← r + γ max Q(s′,a′).</li></ol><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>s</td><td>Current room</td></tr><tr><td>a</td><td>Room we choose to go to</td></tr><tr><td>r = R(s,a)</td><td>Instant reward</td></tr><tr><td>s′</td><td>New room (here s′ = a)</td></tr><tr><td>a′</td><td>Allowed actions in s′</td></tr><tr><td>γ = 0.8</td><td>Discount factor</td></tr><tr><td>max</td><td>Largest value in the list</td></tr></tbody></table></div><div class="callout callout-warn"><div class="callout-title"><span>γ is not the learning rate</span><span class="aid-tag">Study note</span></div><p>Slide 6 says γ = 0.8 is “often loosely called the learning rate”. In the exam, call γ the <b>discount factor</b>. The learning rate is α, which equals 1 in this example.</p></div><h3>The algorithm (slide 6)</h3><ol class="b"><li>Initialise every Q(s,a) to 0.</li><li>Observe the current state s.</li><li>Select an action a and execute it.</li><li>Receive reward r and new state s′.</li><li>Update Q(s,a), then set s ← s′. Repeat steps 3–5 until the goal, then start a new episode.</li></ol><h3>Initial Q-table</h3><div class="table-wrap"><table><thead><tr><th>Q: s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>4</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><p>The slides choose the actions at random. To reproduce their answer, we follow exactly their six paths. A different order gives different in-between tables.</p><h3>Six episodes, all 18 updates</h3><details open><summary>Episode 1: 1 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln" d="M60 190L250 190"/><path class="ln" d="M250 30L250 110"/><path class="ln used" d="M250 30L420 110"/><path class="ln" d="M60 110L250 110"/><path class="ln" d="M250 110L250 190"/><path class="ln" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb start"><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 1. <b>Path (as chosen in the slides):</b> 1 → 5. Highlighted lines are the doors used.</p><h4>Episode 1, step 1: move 1 → 5</h4><ol class="b"><li><b>Current state:</b> s = 1.</li><li><b>Allowed actions:</b> row 1 of R has entries of 0 or more in columns 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(1,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(1,5) = R(1,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(1,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Write into the table:</b> Q(1,5) changes from 0 to 100.</li></ol><p>Room 5 is the goal, so episode 1 ends.</p><h4>Q after episode 1</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>4</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><details><summary>Episode 2: 3 → 1 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln" d="M60 190L250 190"/><path class="ln used" d="M250 30L250 110"/><path class="ln used" d="M250 30L420 110"/><path class="ln" d="M60 110L250 110"/><path class="ln" d="M250 110L250 190"/><path class="ln" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb "><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb start"><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 3. <b>Path (as chosen in the slides):</b> 3 → 1 → 5. Highlighted lines are the doors used.</p><h4>Episode 2, step 1: move 3 → 1</h4><ol class="b"><li><b>Current state:</b> s = 3.</li><li><b>Allowed actions:</b> row 3 of R has entries of 0 or more in columns 1, 2, 4.</li><li><b>Choose:</b> action a = 1 (allowed). Next state s′ = 1.</li><li><b>Reward:</b> r = R(3,1) = 0.</li><li><b>Allowed actions in s′ = 1:</b> 3, 5.</li><li><b>Read their current Q-values:</b> Q(1,3) = 0, Q(1,5) = 100.</li><li><b>Take the largest:</b> max(0, 100) = 100.</li><li><b>Formula:</b> Q(3,1) = R(3,1) + 0.8 × max Q(1, a′).</li><li><b>Substitute:</b> Q(3,1) = 0 + 0.8 × 100.</li><li><b>Multiply:</b> 0.8 × 100 = 80.</li><li><b>Add:</b> 0 + 80 = <b>80</b>.</li><li><b>Write into the table:</b> Q(3,1) changes from 0 to 80.</li></ol><p>Room 1 is not the goal. Set s ← 1 and continue.</p><h4>Episode 2, step 2: move 1 → 5</h4><ol class="b"><li><b>Current state:</b> s = 1.</li><li><b>Allowed actions:</b> row 1 of R has entries of 0 or more in columns 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(1,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(1,5) = R(1,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(1,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Table:</b> Q(1,5) was already 100, so it stays the same.</li></ol><p>Room 5 is the goal, so episode 2 ends.</p><h4>Q after episode 2</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td><mark>80</mark></td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>4</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><details><summary>Episode 3: 2 → 3 → 4 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln" d="M60 190L250 190"/><path class="ln" d="M250 30L250 110"/><path class="ln" d="M250 30L420 110"/><path class="ln used" d="M60 110L250 110"/><path class="ln used" d="M250 110L250 190"/><path class="ln used" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb "><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb start"><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 2. <b>Path (as chosen in the slides):</b> 2 → 3 → 4 → 5. Highlighted lines are the doors used.</p><h4>Episode 3, step 1: move 2 → 3</h4><ol class="b"><li><b>Current state:</b> s = 2.</li><li><b>Allowed actions:</b> row 2 of R has entries of 0 or more in columns 3.</li><li><b>Choose:</b> action a = 3 (allowed). Next state s′ = 3.</li><li><b>Reward:</b> r = R(2,3) = 0.</li><li><b>Allowed actions in s′ = 3:</b> 1, 2, 4.</li><li><b>Read their current Q-values:</b> Q(3,1) = 80, Q(3,2) = 0, Q(3,4) = 0.</li><li><b>Take the largest:</b> max(80, 0, 0) = 80.</li><li><b>Formula:</b> Q(2,3) = R(2,3) + 0.8 × max Q(3, a′).</li><li><b>Substitute:</b> Q(2,3) = 0 + 0.8 × 80.</li><li><b>Multiply:</b> 0.8 × 80 = 64.</li><li><b>Add:</b> 0 + 64 = <b>64</b>.</li><li><b>Write into the table:</b> Q(2,3) changes from 0 to 64.</li></ol><p>Room 3 is not the goal. Set s ← 3 and continue.</p><h4>Episode 3, step 2: move 3 → 4</h4><ol class="b"><li><b>Current state:</b> s = 3.</li><li><b>Allowed actions:</b> row 3 of R has entries of 0 or more in columns 1, 2, 4.</li><li><b>Choose:</b> action a = 4 (allowed). Next state s′ = 4.</li><li><b>Reward:</b> r = R(3,4) = 0.</li><li><b>Allowed actions in s′ = 4:</b> 0, 3, 5.</li><li><b>Read their current Q-values:</b> Q(4,0) = 0, Q(4,3) = 0, Q(4,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(3,4) = R(3,4) + 0.8 × max Q(4, a′).</li><li><b>Substitute:</b> Q(3,4) = 0 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 0 + 0 = <b>0</b>.</li><li><b>Table:</b> Q(3,4) was already 0, so it stays the same.</li></ol><p>Room 4 is not the goal. Set s ← 4 and continue.</p><h4>Episode 3, step 3: move 4 → 5</h4><ol class="b"><li><b>Current state:</b> s = 4.</li><li><b>Allowed actions:</b> row 4 of R has entries of 0 or more in columns 0, 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(4,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(4,5) = R(4,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(4,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Write into the table:</b> Q(4,5) changes from 0 to 100.</li></ol><p>Room 5 is the goal, so episode 3 ends.</p><h4>Q after episode 3</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>100</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td><mark>64</mark></td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>80</td><td>0</td><td>0</td><td><mark>0</mark></td><td>0</td></tr><tr><td><b>4</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><details><summary>Episode 4: 0 → 4 → 3 → 4 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln used" d="M60 190L250 190"/><path class="ln" d="M250 30L250 110"/><path class="ln" d="M250 30L420 110"/><path class="ln" d="M60 110L250 110"/><path class="ln used" d="M250 110L250 190"/><path class="ln used" d="M250 190L420 110"/><g class="lb start"><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb "><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 0. <b>Path (as chosen in the slides):</b> 0 → 4 → 3 → 4 → 5. Highlighted lines are the doors used.</p><h4>Episode 4, step 1: move 0 → 4</h4><ol class="b"><li><b>Current state:</b> s = 0.</li><li><b>Allowed actions:</b> row 0 of R has entries of 0 or more in columns 4.</li><li><b>Choose:</b> action a = 4 (allowed). Next state s′ = 4.</li><li><b>Reward:</b> r = R(0,4) = 0.</li><li><b>Allowed actions in s′ = 4:</b> 0, 3, 5.</li><li><b>Read their current Q-values:</b> Q(4,0) = 0, Q(4,3) = 0, Q(4,5) = 100.</li><li><b>Take the largest:</b> max(0, 0, 100) = 100.</li><li><b>Formula:</b> Q(0,4) = R(0,4) + 0.8 × max Q(4, a′).</li><li><b>Substitute:</b> Q(0,4) = 0 + 0.8 × 100.</li><li><b>Multiply:</b> 0.8 × 100 = 80.</li><li><b>Add:</b> 0 + 80 = <b>80</b>.</li><li><b>Write into the table:</b> Q(0,4) changes from 0 to 80.</li></ol><p>Room 4 is not the goal. Set s ← 4 and continue.</p><h4>Episode 4, step 2: move 4 → 3</h4><ol class="b"><li><b>Current state:</b> s = 4.</li><li><b>Allowed actions:</b> row 4 of R has entries of 0 or more in columns 0, 3, 5.</li><li><b>Choose:</b> action a = 3 (allowed). Next state s′ = 3.</li><li><b>Reward:</b> r = R(4,3) = 0.</li><li><b>Allowed actions in s′ = 3:</b> 1, 2, 4.</li><li><b>Read their current Q-values:</b> Q(3,1) = 80, Q(3,2) = 0, Q(3,4) = 0.</li><li><b>Take the largest:</b> max(80, 0, 0) = 80.</li><li><b>Formula:</b> Q(4,3) = R(4,3) + 0.8 × max Q(3, a′).</li><li><b>Substitute:</b> Q(4,3) = 0 + 0.8 × 80.</li><li><b>Multiply:</b> 0.8 × 80 = 64.</li><li><b>Add:</b> 0 + 64 = <b>64</b>.</li><li><b>Write into the table:</b> Q(4,3) changes from 0 to 64.</li></ol><p>Room 3 is not the goal. Set s ← 3 and continue.</p><h4>Episode 4, step 3: move 3 → 4</h4><ol class="b"><li><b>Current state:</b> s = 3.</li><li><b>Allowed actions:</b> row 3 of R has entries of 0 or more in columns 1, 2, 4.</li><li><b>Choose:</b> action a = 4 (allowed). Next state s′ = 4.</li><li><b>Reward:</b> r = R(3,4) = 0.</li><li><b>Allowed actions in s′ = 4:</b> 0, 3, 5.</li><li><b>Read their current Q-values:</b> Q(4,0) = 0, Q(4,3) = 64, Q(4,5) = 100.</li><li><b>Take the largest:</b> max(0, 64, 100) = 100.</li><li><b>Formula:</b> Q(3,4) = R(3,4) + 0.8 × max Q(4, a′).</li><li><b>Substitute:</b> Q(3,4) = 0 + 0.8 × 100.</li><li><b>Multiply:</b> 0.8 × 100 = 80.</li><li><b>Add:</b> 0 + 80 = <b>80</b>.</li><li><b>Write into the table:</b> Q(3,4) changes from 0 to 80.</li></ol><p>Room 4 is not the goal. Set s ← 4 and continue.</p><h4>Episode 4, step 4: move 4 → 5</h4><ol class="b"><li><b>Current state:</b> s = 4.</li><li><b>Allowed actions:</b> row 4 of R has entries of 0 or more in columns 0, 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(4,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(4,5) = R(4,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(4,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Table:</b> Q(4,5) was already 100, so it stays the same.</li></ol><p>Room 5 is the goal, so episode 4 ends.</p><h4>Q after episode 4</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td><mark>80</mark></td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>100</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>80</td><td>0</td><td>0</td><td><mark>80</mark></td><td>0</td></tr><tr><td><b>4</b></td><td>0</td><td>0</td><td>0</td><td><mark>64</mark></td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><details><summary>Episode 5: 4 → 0 → 4 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln used" d="M60 190L250 190"/><path class="ln" d="M250 30L250 110"/><path class="ln" d="M250 30L420 110"/><path class="ln" d="M60 110L250 110"/><path class="ln" d="M250 110L250 190"/><path class="ln used" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb "><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb start"><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 4. <b>Path (as chosen in the slides):</b> 4 → 0 → 4 → 5. Highlighted lines are the doors used.</p><h4>Episode 5, step 1: move 4 → 0</h4><ol class="b"><li><b>Current state:</b> s = 4.</li><li><b>Allowed actions:</b> row 4 of R has entries of 0 or more in columns 0, 3, 5.</li><li><b>Choose:</b> action a = 0 (allowed). Next state s′ = 0.</li><li><b>Reward:</b> r = R(4,0) = 0.</li><li><b>Allowed actions in s′ = 0:</b> 4.</li><li><b>Read their current Q-values:</b> Q(0,4) = 80.</li><li><b>Take the largest:</b> max(80) = 80.</li><li><b>Formula:</b> Q(4,0) = R(4,0) + 0.8 × max Q(0, a′).</li><li><b>Substitute:</b> Q(4,0) = 0 + 0.8 × 80.</li><li><b>Multiply:</b> 0.8 × 80 = 64.</li><li><b>Add:</b> 0 + 64 = <b>64</b>.</li><li><b>Write into the table:</b> Q(4,0) changes from 0 to 64.</li></ol><p>Room 0 is not the goal. Set s ← 0 and continue.</p><h4>Episode 5, step 2: move 0 → 4</h4><ol class="b"><li><b>Current state:</b> s = 0.</li><li><b>Allowed actions:</b> row 0 of R has entries of 0 or more in columns 4.</li><li><b>Choose:</b> action a = 4 (allowed). Next state s′ = 4.</li><li><b>Reward:</b> r = R(0,4) = 0.</li><li><b>Allowed actions in s′ = 4:</b> 0, 3, 5.</li><li><b>Read their current Q-values:</b> Q(4,0) = 64, Q(4,3) = 64, Q(4,5) = 100.</li><li><b>Take the largest:</b> max(64, 64, 100) = 100.</li><li><b>Formula:</b> Q(0,4) = R(0,4) + 0.8 × max Q(4, a′).</li><li><b>Substitute:</b> Q(0,4) = 0 + 0.8 × 100.</li><li><b>Multiply:</b> 0.8 × 100 = 80.</li><li><b>Add:</b> 0 + 80 = <b>80</b>.</li><li><b>Table:</b> Q(0,4) was already 80, so it stays the same.</li></ol><p>Room 4 is not the goal. Set s ← 4 and continue.</p><h4>Episode 5, step 3: move 4 → 5</h4><ol class="b"><li><b>Current state:</b> s = 4.</li><li><b>Allowed actions:</b> row 4 of R has entries of 0 or more in columns 0, 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(4,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(4,5) = R(4,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(4,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Table:</b> Q(4,5) was already 100, so it stays the same.</li></ol><p>Room 5 is the goal, so episode 5 ends.</p><h4>Q after episode 5</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td><mark>80</mark></td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>100</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>80</td><td>0</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>4</b></td><td><mark>64</mark></td><td>0</td><td>0</td><td>64</td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><details><summary>Episode 6: 1 → 3 → 2 → 3 → 1 → 5</summary><div class="details-body"><svg viewBox="0 0 480 220" class="diag small rooms" role="img" aria-label="Room graph"><path class="ln" d="M60 190L250 190"/><path class="ln used" d="M250 30L250 110"/><path class="ln used" d="M250 30L420 110"/><path class="ln used" d="M60 110L250 110"/><path class="ln" d="M250 110L250 190"/><path class="ln" d="M250 190L420 110"/><g class="lb "><rect x="38" y="170" width="44" height="40" rx="20"/><text x="60" y="195">0</text></g><g class="lb start"><rect x="228" y="10" width="44" height="40" rx="20"/><text x="250" y="35">1</text></g><g class="lb "><rect x="38" y="90" width="44" height="40" rx="20"/><text x="60" y="115">2</text></g><g class="lb "><rect x="228" y="90" width="44" height="40" rx="20"/><text x="250" y="115">3</text></g><g class="lb "><rect x="228" y="170" width="44" height="40" rx="20"/><text x="250" y="195">4</text></g><g class="lb goal"><rect x="398" y="90" width="44" height="40" rx="20"/><text x="420" y="115">5</text></g></svg><p><b>Start:</b> room 1. <b>Path (as chosen in the slides):</b> 1 → 3 → 2 → 3 → 1 → 5. Highlighted lines are the doors used.</p><h4>Episode 6, step 1: move 1 → 3</h4><ol class="b"><li><b>Current state:</b> s = 1.</li><li><b>Allowed actions:</b> row 1 of R has entries of 0 or more in columns 3, 5.</li><li><b>Choose:</b> action a = 3 (allowed). Next state s′ = 3.</li><li><b>Reward:</b> r = R(1,3) = 0.</li><li><b>Allowed actions in s′ = 3:</b> 1, 2, 4.</li><li><b>Read their current Q-values:</b> Q(3,1) = 80, Q(3,2) = 0, Q(3,4) = 80.</li><li><b>Take the largest:</b> max(80, 0, 80) = 80.</li><li><b>Formula:</b> Q(1,3) = R(1,3) + 0.8 × max Q(3, a′).</li><li><b>Substitute:</b> Q(1,3) = 0 + 0.8 × 80.</li><li><b>Multiply:</b> 0.8 × 80 = 64.</li><li><b>Add:</b> 0 + 64 = <b>64</b>.</li><li><b>Write into the table:</b> Q(1,3) changes from 0 to 64.</li></ol><p>Room 3 is not the goal. Set s ← 3 and continue.</p><h4>Episode 6, step 2: move 3 → 2</h4><ol class="b"><li><b>Current state:</b> s = 3.</li><li><b>Allowed actions:</b> row 3 of R has entries of 0 or more in columns 1, 2, 4.</li><li><b>Choose:</b> action a = 2 (allowed). Next state s′ = 2.</li><li><b>Reward:</b> r = R(3,2) = 0.</li><li><b>Allowed actions in s′ = 2:</b> 3.</li><li><b>Read their current Q-values:</b> Q(2,3) = 64.</li><li><b>Take the largest:</b> max(64) = 64.</li><li><b>Formula:</b> Q(3,2) = R(3,2) + 0.8 × max Q(2, a′).</li><li><b>Substitute:</b> Q(3,2) = 0 + 0.8 × 64.</li><li><b>Multiply:</b> 0.8 × 64 = 51.2.</li><li><b>Add:</b> 0 + 51.2 = <b>51.2</b>.</li><li><b>Write into the table:</b> Q(3,2) changes from 0 to 51.2.</li></ol><p>Room 2 is not the goal. Set s ← 2 and continue.</p><h4>Episode 6, step 3: move 2 → 3</h4><ol class="b"><li><b>Current state:</b> s = 2.</li><li><b>Allowed actions:</b> row 2 of R has entries of 0 or more in columns 3.</li><li><b>Choose:</b> action a = 3 (allowed). Next state s′ = 3.</li><li><b>Reward:</b> r = R(2,3) = 0.</li><li><b>Allowed actions in s′ = 3:</b> 1, 2, 4.</li><li><b>Read their current Q-values:</b> Q(3,1) = 80, Q(3,2) = 51.2, Q(3,4) = 80.</li><li><b>Take the largest:</b> max(80, 51.2, 80) = 80.</li><li><b>Formula:</b> Q(2,3) = R(2,3) + 0.8 × max Q(3, a′).</li><li><b>Substitute:</b> Q(2,3) = 0 + 0.8 × 80.</li><li><b>Multiply:</b> 0.8 × 80 = 64.</li><li><b>Add:</b> 0 + 64 = <b>64</b>.</li><li><b>Table:</b> Q(2,3) was already 64, so it stays the same.</li></ol><p>Room 3 is not the goal. Set s ← 3 and continue.</p><h4>Episode 6, step 4: move 3 → 1</h4><ol class="b"><li><b>Current state:</b> s = 3.</li><li><b>Allowed actions:</b> row 3 of R has entries of 0 or more in columns 1, 2, 4.</li><li><b>Choose:</b> action a = 1 (allowed). Next state s′ = 1.</li><li><b>Reward:</b> r = R(3,1) = 0.</li><li><b>Allowed actions in s′ = 1:</b> 3, 5.</li><li><b>Read their current Q-values:</b> Q(1,3) = 64, Q(1,5) = 100.</li><li><b>Take the largest:</b> max(64, 100) = 100.</li><li><b>Formula:</b> Q(3,1) = R(3,1) + 0.8 × max Q(1, a′).</li><li><b>Substitute:</b> Q(3,1) = 0 + 0.8 × 100.</li><li><b>Multiply:</b> 0.8 × 100 = 80.</li><li><b>Add:</b> 0 + 80 = <b>80</b>.</li><li><b>Table:</b> Q(3,1) was already 80, so it stays the same.</li></ol><p>Room 1 is not the goal. Set s ← 1 and continue.</p><h4>Episode 6, step 5: move 1 → 5</h4><ol class="b"><li><b>Current state:</b> s = 1.</li><li><b>Allowed actions:</b> row 1 of R has entries of 0 or more in columns 3, 5.</li><li><b>Choose:</b> action a = 5 (allowed). Next state s′ = 5.</li><li><b>Reward:</b> r = R(1,5) = 100.</li><li><b>Allowed actions in s′ = 5:</b> 1, 4, 5.</li><li><b>Read their current Q-values:</b> Q(5,1) = 0, Q(5,4) = 0, Q(5,5) = 0.</li><li><b>Take the largest:</b> max(0, 0, 0) = 0.</li><li><b>Formula:</b> Q(1,5) = R(1,5) + 0.8 × max Q(5, a′).</li><li><b>Substitute:</b> Q(1,5) = 100 + 0.8 × 0.</li><li><b>Multiply:</b> 0.8 × 0 = 0.</li><li><b>Add:</b> 100 + 0 = <b>100</b>.</li><li><b>Table:</b> Q(1,5) was already 100, so it stays the same.</li></ol><p>Room 5 is the goal, so episode 6 ends.</p><h4>Q after episode 6</h4><p>Marked cells were visited in this episode.</p><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td><mark>64</mark></td><td>0</td><td><mark>100</mark></td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td><mark>64</mark></td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td><mark>80</mark></td><td><mark>51.2</mark></td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>4</b></td><td>64</td><td>0</td><td>0</td><td>64</td><td>0</td><td>100</td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details><h3>Q after six episodes</h3><div class="table-wrap"><table><thead><tr><th>s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>100</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>80</td><td>51.2</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>4</b></td><td>64</td><td>0</td><td>0</td><td>64</td><td>0</td><td>100</td></tr><tr><td><b>5</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><p>Rows 0–4 will not change with more episodes from rooms 0–4 while row 5 is still 0. Row 5 is still 0 because no episode started outside. Value has travelled back from the goal: 100 → 80 → 64 → 51.2.</p><h3>Running to convergence (slide 19)</h3><p><b>Converged</b> means another update no longer changes any value.</p><h4>First, Q(5,5)</h4><p>The move 5 → 5 earns 100 and lands in 5 again. Once Q(5,5) is the largest value in row 5, the rule becomes Q(5,5) = 100 + 0.8 × Q(5,5).</p><div class="table-wrap"><table><thead><tr><th>Repeat</th><th>Calculation (starting from 0)</th><th>Q(5,5)</th></tr></thead><tbody><tr><td>1</td><td>100 + 0.8 × 0</td><td>100</td></tr><tr><td>2</td><td>100 + 0.8 × 100</td><td>180</td></tr><tr><td>3</td><td>100 + 0.8 × 180</td><td>244</td></tr><tr><td>4</td><td>100 + 0.8 × 244</td><td>295.2</td></tr><tr><td>5</td><td>100 + 0.8 × 295.2</td><td>336.16</td></tr></tbody></table></div><p>It keeps rising by smaller amounts. Solve for the value where it stops:</p><ol class="b"><li>x = 100 + 0.8x</li><li>Subtract 0.8x from both sides: x − 0.8x = 100</li><li>x − 0.8x = (1 − 0.8)x = 0.2x, so 0.2x = 100</li><li>Divide both sides by 0.2: x = 100 / 0.2</li><li>x = <b>500</b></li></ol><h4>Then every other entry, working outward from 500</h4><ol class="b"><li>Q(1,5) = 100 + 0.8 × 500 = 100 + 400 = 500 (the best value in row 5 is 500).</li><li>Q(4,5) = 100 + 0.8 × 500 = 100 + 400 = 500.</li><li>Q(0,4) = 0 + 0.8 × 500 = 400 (best in row 4 is 500).</li><li>Q(3,1) = 0 + 0.8 × 500 = 400 (best in row 1 is 500).</li><li>Q(3,4) = 0 + 0.8 × 500 = 400.</li><li>Q(5,1) = 0 + 0.8 × 500 = 400.</li><li>Q(5,4) = 0 + 0.8 × 500 = 400.</li><li>Q(1,3) = 0 + 0.8 × 400 = 320 (best in row 3 is 400).</li><li>Q(2,3) = 0 + 0.8 × 400 = 320.</li><li>Q(4,0) = 0 + 0.8 × 400 = 320 (best in row 0 is 400).</li><li>Q(4,3) = 0 + 0.8 × 400 = 320.</li><li>Q(3,2) = 0 + 0.8 × 320 = 256 (best in row 2 is 320).</li></ol><details><summary>Proof check: all 13 allowed entries satisfy the rule</summary><div class="details-body"><div class="table-wrap"><table><thead><tr><th>Entry</th><th>r + 0.8 × max(next row)</th><th>Take max</th><th>Multiply</th><th>Result</th></tr></thead><tbody><tr><td>Q(0,4)</td><td>0 + 0.8 × max(320, 320, 500)</td><td>0 + 0.8 × 500</td><td>0 + 400</td><td><b>400</b></td></tr><tr><td>Q(1,3)</td><td>0 + 0.8 × max(400, 256, 400)</td><td>0 + 0.8 × 400</td><td>0 + 320</td><td><b>320</b></td></tr><tr><td>Q(1,5)</td><td>100 + 0.8 × max(400, 400, 500)</td><td>100 + 0.8 × 500</td><td>100 + 400</td><td><b>500</b></td></tr><tr><td>Q(2,3)</td><td>0 + 0.8 × max(400, 256, 400)</td><td>0 + 0.8 × 400</td><td>0 + 320</td><td><b>320</b></td></tr><tr><td>Q(3,1)</td><td>0 + 0.8 × max(320, 500)</td><td>0 + 0.8 × 500</td><td>0 + 400</td><td><b>400</b></td></tr><tr><td>Q(3,2)</td><td>0 + 0.8 × max(320)</td><td>0 + 0.8 × 320</td><td>0 + 256</td><td><b>256</b></td></tr><tr><td>Q(3,4)</td><td>0 + 0.8 × max(320, 320, 500)</td><td>0 + 0.8 × 500</td><td>0 + 400</td><td><b>400</b></td></tr><tr><td>Q(4,0)</td><td>0 + 0.8 × max(400)</td><td>0 + 0.8 × 400</td><td>0 + 320</td><td><b>320</b></td></tr><tr><td>Q(4,3)</td><td>0 + 0.8 × max(400, 256, 400)</td><td>0 + 0.8 × 400</td><td>0 + 320</td><td><b>320</b></td></tr><tr><td>Q(4,5)</td><td>100 + 0.8 × max(400, 400, 500)</td><td>100 + 0.8 × 500</td><td>100 + 400</td><td><b>500</b></td></tr><tr><td>Q(5,1)</td><td>0 + 0.8 × max(320, 500)</td><td>0 + 0.8 × 500</td><td>0 + 400</td><td><b>400</b></td></tr><tr><td>Q(5,4)</td><td>0 + 0.8 × max(320, 320, 500)</td><td>0 + 0.8 × 500</td><td>0 + 400</td><td><b>400</b></td></tr><tr><td>Q(5,5)</td><td>100 + 0.8 × max(400, 400, 500)</td><td>100 + 0.8 × 500</td><td>100 + 400</td><td><b>500</b></td></tr></tbody></table></div><p>Every result equals the entry in Q*, so nothing changes any more (checked, not assumed).</p></div></details><div class="table-wrap"><table><thead><tr><th>Q*: s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>400</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>320</td><td>0</td><td>500</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>320</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>400</td><td>256</td><td>0</td><td>400</td><td>0</td></tr><tr><td><b>4</b></td><td>320</td><td>0</td><td>0</td><td>320</td><td>0</td><td>500</td></tr><tr><td><b>5</b></td><td>0</td><td>400</td><td>0</td><td>0</td><td>400</td><td>500</td></tr></tbody></table></div><h3>Normalise (slide 20)</h3><p>Largest value = 500. Normalised = value ÷ 500 × 100, which is the same as value ÷ 5.</p><div class="table-wrap"><table><thead><tr><th>Entry</th><th>Calculation</th><th>Normalised</th></tr></thead><tbody><tr><td>Q(0,4)</td><td>400 ÷ 500 × 100</td><td>80</td></tr><tr><td>Q(1,3)</td><td>320 ÷ 500 × 100</td><td>64</td></tr><tr><td>Q(1,5)</td><td>500 ÷ 500 × 100</td><td>100</td></tr><tr><td>Q(2,3)</td><td>320 ÷ 500 × 100</td><td>64</td></tr><tr><td>Q(3,1)</td><td>400 ÷ 500 × 100</td><td>80</td></tr><tr><td>Q(3,2)</td><td>256 ÷ 500 × 100</td><td>51.2</td></tr><tr><td>Q(3,4)</td><td>400 ÷ 500 × 100</td><td>80</td></tr><tr><td>Q(4,0)</td><td>320 ÷ 500 × 100</td><td>64</td></tr><tr><td>Q(4,3)</td><td>320 ÷ 500 × 100</td><td>64</td></tr><tr><td>Q(4,5)</td><td>500 ÷ 500 × 100</td><td>100</td></tr><tr><td>Q(5,1)</td><td>400 ÷ 500 × 100</td><td>80</td></tr><tr><td>Q(5,4)</td><td>400 ÷ 500 × 100</td><td>80</td></tr><tr><td>Q(5,5)</td><td>500 ÷ 500 × 100</td><td>100</td></tr></tbody></table></div><p>All other cells are 0 ÷ 5 = 0.</p><div class="table-wrap"><table><thead><tr><th>Q: s \ a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>100</td></tr><tr><td><b>2</b></td><td>0</td><td>0</td><td>0</td><td>64</td><td>0</td><td>0</td></tr><tr><td><b>3</b></td><td>0</td><td>80</td><td>51.2</td><td>0</td><td>80</td><td>0</td></tr><tr><td><b>4</b></td><td>64</td><td>0</td><td>0</td><td>64</td><td>0</td><td>100</td></tr><tr><td><b>5</b></td><td>0</td><td>80</td><td>0</td><td>0</td><td>80</td><td>100</td></tr></tbody></table></div><p>Dividing every value by the same positive number keeps the biggest one biggest, so the best action does not change. 51.2 is often rounded to 51.</p><h3>Read the policy and the optimal paths (slides 21–22)</h3><p>Rule: in each room pick the allowed action with the largest Q. Repeat until room 5.</p><details><summary>Start in room 0</summary><div class="details-body"><p><b>Route 1:</b> 0 → 4 → 5 (2 doors)</p><ol class="b"><li>In room 0: Q(0,4) = 80. Largest = 80, so go to 4.</li><li>In room 4: Q(4,0) = 64, Q(4,3) = 64, Q(4,5) = 100. Largest = 100, so go to 5.</li></ol></div></details><details><summary>Start in room 1</summary><div class="details-body"><p><b>Route 1:</b> 1 → 5 (1 door)</p><ol class="b"><li>In room 1: Q(1,3) = 64, Q(1,5) = 100. Largest = 100, so go to 5.</li></ol></div></details><details><summary>Start in room 2</summary><div class="details-body"><p><b>Route 1:</b> 2 → 3 → 1 → 5 (3 doors)</p><ol class="b"><li>In room 2: Q(2,3) = 64. Largest = 64, so go to 3.</li><li>In room 3: Q(3,1) = 80, Q(3,2) = 51.2, Q(3,4) = 80. Largest = 80, so go to 1.</li><li>In room 1: Q(1,3) = 64, Q(1,5) = 100. Largest = 100, so go to 5.</li></ol><p><b>Route 2:</b> 2 → 3 → 4 → 5 (3 doors)</p><ol class="b"><li>In room 2: Q(2,3) = 64. Largest = 64, so go to 3.</li><li>In room 3: Q(3,1) = 80, Q(3,2) = 51.2, Q(3,4) = 80. Largest = 80, so go to 4.</li><li>In room 4: Q(4,0) = 64, Q(4,3) = 64, Q(4,5) = 100. Largest = 100, so go to 5.</li></ol></div></details><details><summary>Start in room 3</summary><div class="details-body"><p><b>Route 1:</b> 3 → 1 → 5 (2 doors)</p><ol class="b"><li>In room 3: Q(3,1) = 80, Q(3,2) = 51.2, Q(3,4) = 80. Largest = 80, so go to 1.</li><li>In room 1: Q(1,3) = 64, Q(1,5) = 100. Largest = 100, so go to 5.</li></ol><p><b>Route 2:</b> 3 → 4 → 5 (2 doors)</p><ol class="b"><li>In room 3: Q(3,1) = 80, Q(3,2) = 51.2, Q(3,4) = 80. Largest = 80, so go to 4.</li><li>In room 4: Q(4,0) = 64, Q(4,3) = 64, Q(4,5) = 100. Largest = 100, so go to 5.</li></ol></div></details><details><summary>Start in room 4</summary><div class="details-body"><p><b>Route 1:</b> 4 → 5 (1 door)</p><ol class="b"><li>In room 4: Q(4,0) = 64, Q(4,3) = 64, Q(4,5) = 100. Largest = 100, so go to 5.</li></ol></div></details><details><summary>Start in room 5</summary><div class="details-body"><p>Already outside, so 0 doors. Row 5: Q(5,1) = 80, Q(5,4) = 80, Q(5,5) = 100. Largest is 100, so the policy is 5 → 5 (stay).</p></div></details><div class="table-wrap"><table><thead><tr><th>Start</th><th>Optimal path</th><th>Q-values followed</th><th>Doors</th></tr></thead><tbody><tr><td>0</td><td>0 → 4 → 5</td><td>80, 100</td><td>2</td></tr><tr><td>1</td><td>1 → 5</td><td>100</td><td>1</td></tr><tr><td>2</td><td>2 → 3 → 1 → 5 or 2 → 3 → 4 → 5</td><td>64, 80, 100</td><td>3</td></tr><tr><td>3</td><td>3 → 1 → 5 or 3 → 4 → 5</td><td>80, 100</td><td>2</td></tr><tr><td>4</td><td>4 → 5</td><td>100</td><td>1</td></tr><tr><td>5</td><td>Already outside (5 → 5)</td><td>100</td><td>0</td></tr></tbody></table></div><div class="callout callout-exam"><div class="callout-title"><span>10-mark structure</span><span class="aid-tag">Exam-ready</span></div><p>Draw the room graph → write R → write the rule and γ = 0.8 → Q = zero matrix → show episode updates with max written out → Q after episodes → convergence (Q(5,5) = 500) → normalise → policy and paths. Mention the tie at room 3.</p></div></section>
+<section class="card" id="why-dqn"><div class="section-kicker">Slides 67–69</div><h2>Why Deep Q-Networks?</h2><div class="table-wrap"><table><thead><tr><th>Small problem: a table works</th><th>Real problem: a table is impossible</th></tr></thead><tbody><tr><td>Robot: 6 states × 4 actions = <b>24</b> entries</td><td>An Atari screen is 210 × 160 × 3 = <b>100,800</b> pixel values; possible states: <b>256<sup>100,800</sup></b></td></tr></tbody></table></div><p>Tabular Q-learning must store, and visit, every state-action pair. <strong>Key idea:</strong> replace the table with a <strong>function approximator</strong>, such as a deep neural network, that maps a state to Q-values and <em>generalises</em> to states it has never seen.</p><div class="callout callout-ppt"><div class="callout-title"><span>Prerequisites from zero</span><span class="aid-tag">Teaching aid</span></div><p><b>Neural network</b> (see Unit 3 FCNN recap): layers with adjustable <em>weights</em> that turn input numbers into output numbers. <b>One-hot encoding</b>: a list with a single 1 marking which item it is. <b>Loss</b>: a number measuring how wrong a prediction is; squared error = (target − prediction)². <b>Backpropagation / gradient step</b>: work out how each weight affects the loss, then nudge weights to make the loss smaller.</p></div><svg viewBox="0 0 640 200" class="diag" role="img" aria-label="DQN"><g class="lb"><rect x="10" y="70" width="140" height="60" rx="10"/><text x="80" y="105">State A</text></g><g class="lb"><rect x="240" y="60" width="170" height="80" rx="10"/><text x="325" y="105">Neural network</text></g><g class="lb "><rect x="500" y="8" width="130" height="38" rx="8"/><text x="565" y="33">Up = 1</text></g><g class="lb "><rect x="500" y="56" width="130" height="38" rx="8"/><text x="565" y="81">Down = 1</text></g><g class="lb "><rect x="500" y="104" width="130" height="38" rx="8"/><text x="565" y="129">Left = 0</text></g><g class="lb hot"><rect x="500" y="152" width="130" height="38" rx="8"/><text x="565" y="177">Right = 2</text></g><path class="ln" d="M150 100H240M410 100L500 27M410 100L500 75M410 100L500 123M410 100L500 171"/></svg><p>Room A encoded as [1, 0, 0, 0, 0, 0] goes in; one Q-value per action comes out (example values). Right is highest, so a greedy robot chooses Right.</p></section>
+<section class="card" id="dqn-step"><div class="section-kicker">Slides 70–74</div><h2>DQN With the Charging Robot: One Move, One Update</h2><ol class="b"><li><b>Predict:</b> feed A to the (online) network; prediction for Right at A = 2.</li><li><b>Act and observe:</b> take Right, get reward −1 and room B. Experience: (A, Right, −1, B).</li><li><b>Build target:</b> feed B to the <em>target network</em>; suppose its highest Q-value is 5. Episode continues, so target = −1 + 0.9 × 5 = 3.5.</li><li><b>Train:</b> loss = (3.5 − 2)² = 2.25. Adjust online weights to move the prediction for Right at A toward 3.5.</li></ol><p><strong>A gives the prediction. B helps build the target.</strong></p><h3>Terminal state</h3><p>Moving Down from B reaches G: transition (B, Down, +10, G, terminal). Target y = +10 with no future value added. If the prediction is 5, squared loss = (10 − 5)² = 25.</p><div class="lab-box"><div class="lab-header"><span class="lab-title">DQN target calculator (teaching aid)</span></div><div class="slider-grid"><label class="slider-card">Reward r<input type="number" id="dR" value="-1" step="1"></label><label class="slider-card">Best next Q<input type="number" id="dN" value="5" step="0.5"></label><label class="slider-card">Prediction q<input type="number" id="dQ" value="2" step="0.5"></label><label class="slider-card"><span>Terminal?</span><input type="checkbox" id="dT"></label></div><div class="out" id="dOut" aria-live="polite"></div></div></section>
+<section class="card" id="dqn-full"><div class="section-kicker">Slides 75–80</div><h2>Experience Replay, Target Network and the DQN Cycle</h2><h3>Experience replay</h3><p>Consecutive observations are strongly related (correlated). So:</p><div class="flow"><span class="node">Store (s, a, r, s′, terminal)</span><span class="arr">later →</span><span class="node">Sample random mini-batch</span><span class="arr">then →</span><span class="node">Train online network</span></div><p>Replay reuses experience and reduces correlation between training samples.</p><div class="mode-beginner-only"><div class="callout callout-analogy"><div class="callout-title"><span>Real-world analogy</span><span class="aid-tag">Teaching aid</span></div><p>Revising shuffled flashcards from many chapters, instead of only the page you just read. Card pile = replay buffer; a handful of cards = mini-batch.</p></div></div><h3>Separate target network</h3><p>If one changing network gives both predictions and targets, targets move rapidly.</p><div class="table-wrap"><table><thead><tr><th>Part</th><th>Job</th></tr></thead><tbody><tr><td>Online network θ</td><td>Produces predictions and selects greedy actions</td></tr><tr><td>Target network θ⁻</td><td>Produces the bootstrapped next-state Q-values</td></tr><tr><td>Synchronization</td><td>Periodically copy online weights to the target network (or use soft updates)</td></tr></tbody></table></div><p>A relatively stable target can improve training stability. (θ means all the weights of a network.)</p><h3>Complete notation</h3><p>d = 1 if the transition terminates, otherwise d = 0.</p><div class="formula">Target: y = r + γ(1 − d) max<sub>a′</sub> Q(s′, a′; θ⁻)<br>Prediction: q = Q(s, a; θ)<br>Loss: L = (y − q)² &nbsp;(treat y as fixed during backpropagation)</div><p>If d = 1 then (1 − d) = 0, so y = r. If d = 0 then y = r + γ max Q. Average the losses over the mini-batch.</p><h3>Training cycle</h3><ol class="b"><li>Initialize online network, target network and replay buffer.</li><li><b>Observe and choose:</b> encode the state; select action with ε-greedy.</li><li><b>Interact:</b> execute it; receive reward, next state and terminal flag.</li><li><b>Store:</b> append the transition to the buffer; reset after an episode.</li><li><b>Sample:</b> after enough experience, draw a batch.</li><li><b>Compute:</b> build detached targets (held fixed) and compare with online predictions.</li><li><b>Update:</b> optimize θ; periodically synchronize θ⁻.</li><li>Repeat until the evaluation criterion is met.</li></ol><div class="flow"><span class="node">Environment</span><span class="arr">transition →</span><span class="node">Replay buffer</span><span class="arr">mini-batch →</span><span class="node">Online θ</span><span class="arr">periodic copy →</span><span class="node">Target θ⁻</span></div><h3>Q-learning vs DQN</h3><div class="table-wrap"><table><thead><tr><th></th><th>Tabular Q-learning</th><th>DQN</th></tr></thead><tbody><tr><td>Representation</td><td>Q(s,a) stored in a table</td><td>Q(s,a;θ) approximated by a neural network</td></tr><tr><td>Update</td><td>One entry directly</td><td>Shared network parameters</td></tr><tr><td>Target</td><td>Reward + discounted best future value</td><td>Same idea</td></tr></tbody></table></div><p>DQN can handle large observation spaces with <strong>discrete</strong> actions.</p></section>
+<section class="card" id="mock2"><div class="section-kicker">Self-test</div><h2>Mock Test 2 (20 Marks)</h2><p class="lead">Values, Bellman, TD, Q-learning and DQN. Part A: 10 × 1 mark. Part B: 5 × 2 marks.</p><div class="mcq-header-bar"><div class="mcq-score-box" id="m2ScoreBox">Score: Not graded yet (Total: 20 Marks)</div><div class="btn-row"><button type="button" class="btn btn-primary" data-grade-quiz="m2">Grade Test</button><button type="button" class="btn" data-reveal-quiz="m2">Show All Answers</button><button type="button" class="btn" data-reset-quiz="m2">Reset</button></div></div><div id="m2QuizContainer"></div></section>
+<section class="card" id="numericals-bank"><div class="section-kicker">Every numerical in the slides</div><h2>Numericals Bank (Step by Step)</h2><p>The grid problem (slides 28–36) is solved in <a href="#problem">section B5</a>, and the five-room Q-learning example in <a href="#rooms">section D4</a>. Open a card after trying it yourself.</p><details><summary>N1 · Delivery robot return (slide 17)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Delivery robot: −1 → −1 → +100, no discounting <em>(slide 17)</em></dd><dt>What is asked?</dt><dd>Total return</dd><dt>Given</dt><dd>Rewards −1, −1, +100; γ = 1</dd><dt>Find</dt><dd>G</dd><dt>Prerequisite</dt><dd>Adding negative numbers.</dd><dt>Formula</dt><dd>G = r₁ + γr₂ + γ²r₃ + …</dd><dt>Meaning of terms</dt><dd>G return; rₖ k-th reward; γ discount factor (no unit)</dd><dt>Why this formula?</dt><dd>Return adds all future rewards.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>G = (−1) + 1×(−1) + 1²×100</li><li>G = −1 − 1 + 100</li><li>−1 − 1 = −2</li><li>−2 + 100 = 98</li></ol></dd><dt>Answer</dt><dd><strong>G = 98</strong></dd><dt>Interpretation</dt><dd>The step costs reduce the 100 earned.</dd><dt>Common mistake</dt><dd>Do not report only the final reward (100); that is a reward, not the return.</dd></dl></div></details><details><summary>N2 · Discounted value of +100 (slide 19)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Contribution of +100 at different delays, γ = 0.9 <em>(slide 19)</em></dd><dt>What is asked?</dt><dd>Weighted values</dd><dt>Given</dt><dd>Reward 100, γ = 0.9</dd><dt>Find</dt><dd>Value after 0, 1, 2, 3 steps of delay</dd><dt>Prerequisite</dt><dd>γ² means γ×γ; multiply the reward by its weight, then add.</dd><dt>Formula</dt><dd>γᵏ × reward</dd><dt>Meaning of terms</dt><dd>k = steps of delay</dd><dt>Why this formula?</dt><dd>Each extra step multiplies by γ once.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>Immediate: 1 × 100 = 100</li><li>Next: 0.9 × 100 = 90</li><li>Two later: 0.9×0.9 = 0.81; 0.81×100 = 81</li><li>Three later: 0.81×0.9 = 0.729; 0.729×100 = 72.9</li></ol></dd><dt>Answer</dt><dd><strong>100, 90, 81, 72.9</strong></dd><dt>Interpretation</dt><dd>The same reward counts less when it comes later.</dd></dl></div></details><details><summary>N3 · Route A vs Route B (slides 18 and 21)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Route A: 0 → +100. Route B: 0 → 0 → 0 → 0 → +100 <em>(slides 18, 21)</em></dd><dt>What is asked?</dt><dd>Which route is preferred, with γ = 1 and γ = 0.9?</dd><dt>Given</dt><dd>Rewards above</dd><dt>Find</dt><dd>G(A), G(B)</dd><dt>Prerequisite</dt><dd>γ² means γ×γ; multiply the reward by its weight, then add.</dd><dt>Formula</dt><dd>G = r₁ + γr₂ + γ²r₃ + …</dd><dt>Meaning of terms</dt><dd>G return; rₖ k-th reward; γ discount factor (no unit)</dd><dt>Why this formula?</dt><dd>Compares total value of two routes.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>γ = 1: G(A) = 0 + 100 = 100; G(B) = 100. Tie.</li><li>γ = 0.9: G(A) = 0 + 0.9×100 = 90</li><li>γ⁴ = 0.9×0.9×0.9×0.9: 0.81, 0.729, 0.6561</li><li>G(B) = 0.6561×100 = 65.61</li></ol></dd><dt>Answer</dt><dd><strong>Route A (90 > 65.61)</strong></dd><dt>Interpretation</dt><dd>Earlier delivery is more valuable even though the actual reward is unchanged.</dd><dt>Common mistake</dt><dd>Route B has 5 rewards, so the 5th has weight γ⁴, not γ⁵.</dd></dl></div></details><details><summary>N4 · Delayed reward vs γ (slides 22–23)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>A: +50 now. B: 0 now, +100 next <em>(slides 22–23)</em></dd><dt>What is asked?</dt><dd>Preferred action for γ = 0, 0.3, 0.5, 0.6, 0.9, 1</dd><dt>Given</dt><dd>Rewards above</dd><dt>Find</dt><dd>G(A), G(B)</dd><dt>Prerequisite</dt><dd>Multiplication; comparing numbers.</dd><dt>Formula</dt><dd>G(A) = 50; G(B) = 0 + γ×100</dd><dt>Meaning of terms</dt><dd>γ discount factor</dd><dt>Why this formula?</dt><dd>B’s reward is one step late.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>G(A) = 50 for every γ, because it is received immediately</li><li>γ=0: G(B) = 0×100 = 0. Since 50 &gt; 0, choose A</li><li>γ=0.3: G(B) = 0.3×100 = 30. Since 50 &gt; 30, choose A</li><li>γ=0.5: G(B) = 0.5×100 = 50. Since 50 = 50, either</li><li>γ=0.6: G(B) = 0.6×100 = 60. Since 60 &gt; 50, choose B</li><li>γ=0.9: G(B) = 0.9×100 = 90. Since 90 &gt; 50, choose B</li><li>γ=1: G(B) = 1×100 = 100. Since 100 &gt; 50, choose B</li><li>Break-even (teaching expansion): 100γ = 50, so γ = 0.5</li></ol></dd><dt>Answer</dt><dd><strong>A below 0.5, tie at 0.5, B above 0.5</strong></dd><dt>Interpretation</dt><dd>γ changes the decision although the environment does not change.</dd></dl></div></details><details><summary>N5 · Step penalties (slide 24)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Penalty −1 per intermediate step, delivery +100, γ = 1 <em>(slide 24)</em></dd><dt>What is asked?</dt><dd>Returns of Route A and Route B</dd><dt>Given</dt><dd>A has 1 intermediate step, B has 4</dd><dt>Find</dt><dd>G(A), G(B)</dd><dt>Prerequisite</dt><dd>Adding negatives.</dd><dt>Formula</dt><dd>G = r₁ + γr₂ + γ²r₃ + …</dd><dt>Meaning of terms</dt><dd>G return; rₖ k-th reward; γ discount factor (no unit)</dd><dt>Why this formula?</dt><dd>Penalties make long routes cost more without discounting.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>G(A) = −1 + 100 = 99</li><li>G(B) = (−1)+(−1)+(−1)+(−1) + 100</li><li>Four penalties = −4</li><li>G(B) = −4 + 100 = 96</li></ol></dd><dt>Answer</dt><dd><strong>A = 99, B = 96; choose A</strong></dd><dt>Interpretation</dt><dd>Extra steps reduce the return.</dd></dl></div></details><details><summary>N6 · V(1) under four policies (slide 42)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Four-state example, γ = 1 <em>(slide 42)</em></dd><dt>What is asked?</dt><dd>V(1) for each policy</dd><dt>Given</dt><dd>Right: 1.0. Down: 2.0 then −20</dd><dt>Find</dt><dd>V(1)</dd><dt>Prerequisite</dt><dd>Weighted average: multiply each value by its weight, then add.</dd><dt>Formula</dt><dd>V(1) = P(right)×G(right) + P(down)×G(down)</dd><dt>Meaning of terms</dt><dd>P = probability under the policy; G = return of that path</dd><dt>Why this formula?</dt><dd>V is the expected return.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>G(right) = 1.0</li><li>G(down) = 2.0 + 1×(−20) = −18</li><li>Always right: 1.0; always down: −18</li><li>50/50: 0.5×1.0 = 0.5; 0.5×(−18) = −9; sum −8.5</li><li>10/90: 0.1×1.0 = 0.1; 0.9×(−18) = −16.2; sum −16.1</li></ol></dd><dt>Answer</dt><dd><strong>1.0, −18, −8.5, −16.1</strong></dd><dt>Interpretation</dt><dd>The more often the policy goes down, the worse state 1 is.</dd><dt>Common mistake</dt><dd>Do not choose “down” just because its first reward (2.0) is bigger.</dd></dl></div></details><details><summary>N7 · Robot route values (slides 37–38, 45, 51, 54)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>A → B → G with rewards −1, +10; γ = 0.9 <em>(slides 37–54)</em></dd><dt>What is asked?</dt><dd>V(G), V(B), V(A) and Q*(A,Right), Q*(B,Down)</dd><dt>Given</dt><dd>Rewards −1, +10; G terminal</dd><dt>Find</dt><dd>Values</dd><dt>Prerequisite</dt><dd>Work backwards from the terminal state.</dd><dt>Formula</dt><dd>V(s) = r + γV(s′)</dd><dt>Meaning of terms</dt><dd>r reward on the move; s′ next state</dd><dt>Why this formula?</dt><dd>Bellman: one step plus discounted next value.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>V(G) = 0</li><li>V(B) = 10 + 0.9×0 = 10</li><li>0.9×10 = 9</li><li>V(A) = −1 + 9 = 8</li><li>Q*(B,Down) = 10 + 0.9×0 = 10</li><li>Q*(A,Right) = −1 + 0.9×10 = 8</li></ol></dd><dt>Answer</dt><dd><strong>V(G)=0, V(B)=10, V(A)=8</strong></dd><dt>Interpretation</dt><dd>B is one step from the goal, so it is worth more.</dd><dt>Common mistake</dt><dd>V(G) is 0, not 10.</dd></dl></div></details><details><summary>N8 · V from Q (slide 47)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Right 0.75, Down 0.25; Q(A,Right)=8, Q(A,Down)=2 (illustrative) <em>(slide 47)</em></dd><dt>What is asked?</dt><dd>V<sup>π</sup>(A)</dd><dt>Given</dt><dd>Probabilities and Q-values above</dd><dt>Find</dt><dd>V<sup>π</sup>(A)</dd><dt>Prerequisite</dt><dd>Weighted average: multiply each value by its weight, then add.</dd><dt>Formula</dt><dd>V<sup>π</sup>(s) = Σ π(a|s) Q<sup>π</sup>(s,a)</dd><dt>Meaning of terms</dt><dd>π(a|s) chance of a; Q value of a</dd><dt>Why this formula?</dt><dd>V averages Q under the policy.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>0.75×8 = 6</li><li>0.25×2 = 0.5</li><li>6 + 0.5 = 6.5</li></ol></dd><dt>Answer</dt><dd><strong>6.5</strong></dd><dt>Interpretation</dt><dd>Between 2 and 8, closer to 8 because Right is likelier.</dd></dl></div></details><details><summary>N9 · Bellman optimality at B (slide 55)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Q(B,·): Up 3, Down 10, Left 2, Right 1; reward A→B is −1 <em>(slide 55)</em></dd><dt>What is asked?</dt><dd>Best continuation and Q*(A,Right)</dd><dt>Given</dt><dd>γ = 0.9; assume these are optimal values</dd><dt>Find</dt><dd>Q*(A,Right)</dd><dt>Prerequisite</dt><dd>max = largest value.</dd><dt>Formula</dt><dd>Q*(s,a) = r + γ max Q*(s′,a′) (deterministic move)</dd><dt>Meaning of terms</dt><dd>r reward; s′ = B</dd><dt>Why this formula?</dt><dd>Optimal value assumes best next action.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>max{3, 10, 2, 1} = 10</li><li>0.9×10 = 9</li><li>−1 + 9 = 8</li></ol></dd><dt>Answer</dt><dd><strong>8</strong></dd><dt>Interpretation</dt><dd>Going Right from A is worth 8 if the robot then acts best at B.</dd></dl></div></details><details><summary>N10 · First TD target and error (slide 59)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Move A → B, reward −1, all values 0 <em>(slide 59)</em></dd><dt>What is asked?</dt><dd>Target and TD error</dd><dt>Given</dt><dd>r = −1, V(A)=0, V(B)=0, γ=0.9</dd><dt>Find</dt><dd>Target, δ</dd><dt>Prerequisite</dt><dd>Subtraction.</dd><dt>Formula</dt><dd>Target = r + γV(s′); δ = target − V(s)</dd><dt>Meaning of terms</dt><dd>α learning rate; r reward; s′ next state; V estimate</dd><dt>Why this formula?</dt><dd>Measures how wrong the old estimate is.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>0.9×0 = 0</li><li>Target = −1 + 0 = −1</li><li>δ = −1 − 0 = −1</li></ol></dd><dt>Answer</dt><dd><strong>Target −1, δ = −1</strong></dd><dt>Interpretation</dt><dd>V(A) was too optimistic.</dd></dl></div></details><details><summary>N11 · Online TD updates (slide 62)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Episode A → B → G, then A → B again; α = 0.5, γ = 0.9, all values start 0 <em>(slide 62)</em></dd><dt>What is asked?</dt><dd>V(A) and V(B) after each update</dd><dt>Given</dt><dd>Rewards −1 then +10</dd><dt>Find</dt><dd>Updated values</dd><dt>Prerequisite</dt><dd>Order matters: use the values that exist at that moment.</dd><dt>Formula</dt><dd>V(s) ← V(s) + α[r + γV(s′) − V(s)]</dd><dt>Meaning of terms</dt><dd>α learning rate; r reward; s′ next state; V estimate</dd><dt>Why this formula?</dt><dd>TD updates after every step.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>A→B: target = −1 + 0.9×0 = −1; error = −1 − 0 = −1; V(A) = 0 + 0.5×(−1) = −0.5</li><li>B→G: target = 10 + 0.9×0 = 10; error = 10; V(B) = 0 + 0.5×10 = 5</li><li>Next A→B: 0.9×5 = 4.5; target = −1 + 4.5 = 3.5</li><li>error = 3.5 − (−0.5) = 4</li><li>V(A) = −0.5 + 0.5×4 = 1.5</li></ol></dd><dt>Answer</dt><dd><strong>V(A) = 1.5, V(B) = 5</strong></dd><dt>Interpretation</dt><dd>Good news about the goal travels backwards from B to A.</dd><dt>Common mistake</dt><dd>Subtracting a negative adds: 3.5 − (−0.5) = 4.</dd></dl></div></details><details><summary>N12 · Size of a Q-table (slide 67)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Robot table and Atari screen <em>(slide 67)</em></dd><dt>What is asked?</dt><dd>Number of entries / pixel values</dd><dt>Given</dt><dd>6 states, 4 actions; screen 210×160×3</dd><dt>Find</dt><dd>Counts</dd><dt>Prerequisite</dt><dd>Multiplication; counting combinations.</dd><dt>Formula</dt><dd>entries = states × actions; values = height × width × colours</dd><dt>Meaning of terms</dt><dd>Each pixel value has 256 levels</dd><dt>Why this formula?</dt><dd>Shows why tables fail.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>6×4 = 24</li><li>210×160 = 33,600</li><li>33,600×3 = 100,800</li><li>Each of 100,800 values has 256 choices: 256^100,800 states</li></ol></dd><dt>Answer</dt><dd><strong>24 entries; 100,800 pixel values; 256^100,800 states</strong></dd><dt>Interpretation</dt><dd>Far too many to store or visit.</dd></dl></div></details><details><summary>N13 · DQN update (slides 69–73)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>Prediction for Right at A = 2; reward −1; best target-network value at B = 5 <em>(slides 69–73)</em></dd><dt>What is asked?</dt><dd>Target and loss</dd><dt>Given</dt><dd>γ = 0.9, not terminal</dd><dt>Find</dt><dd>y and L</dd><dt>Prerequisite</dt><dd>Squaring: x² = x×x.</dd><dt>Formula</dt><dd>y = r + γ max Q(s′,a′;θ⁻); L = (y − q)²</dd><dt>Meaning of terms</dt><dd>y target; q prediction</dd><dt>Why this formula?</dt><dd>Trains the prediction towards a Bellman target.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>0.9×5 = 4.5</li><li>y = −1 + 4.5 = 3.5</li><li>y − q = 3.5 − 2 = 1.5</li><li>L = 1.5×1.5 = 2.25</li></ol></dd><dt>Answer</dt><dd><strong>y = 3.5, L = 2.25</strong></dd><dt>Interpretation</dt><dd>The estimate for Right at A should increase.</dd></dl></div></details><details><summary>N14 · DQN terminal update (slide 74)</summary><div class="details-body"><dl class="num"><dt>Problem from the source</dt><dd>(B, Down, +10, G, terminal), prediction 5 <em>(slide 74)</em></dd><dt>What is asked?</dt><dd>Target and squared loss</dd><dt>Given</dt><dd>r = 10, d = 1, q = 5</dd><dt>Find</dt><dd>y and L</dd><dt>Prerequisite</dt><dd>Anything times 0 is 0.</dd><dt>Formula</dt><dd>y = r + γ(1−d) max Q; L = (y − q)²</dd><dt>Meaning of terms</dt><dd>d terminal flag</dd><dt>Why this formula?</dt><dd>No future after the episode ends.</dd><dt>Substitution and calculation</dt><dd><ol class="b"><li>1 − d = 0, so the future term is 0</li><li>y = 10</li><li>10 − 5 = 5</li><li>L = 5² = 25</li></ol></dd><dt>Answer</dt><dd><strong>y = 10, L = 25</strong></dd><dt>Interpretation</dt><dd>The prediction was far too low.</dd><dt>Common mistake</dt><dd>Do not add γ × (next value) for a terminal move.</dd></dl></div></details></section>
+<section class="card" id="exam"><div class="section-kicker">Model answers</div><h2>How to Write This in the University Exam</h2><h3>5 marks: Define RL and explain its working</h3><div id="a1" class="callout callout-exam"><p><b>Definition:</b> RL is an approach in which an agent learns by interacting with an environment and receiving rewards or penalties for its actions. The objective is to learn a policy that maximizes cumulative reward over time. No labelled data is provided.</p><p><b>Working:</b></p><ol class="b"><li>Agent observes state sₜ.</li><li>It takes action aₜ.</li><li>Environment returns reward rₜ₊₁ and next state sₜ₊₁.</li><li>The agent learns from this and improves; the cycle repeats.</li></ol><p><b>Elements:</b> state, action, reward function, reward, policy, value function.</p><p><b>Example:</b> a robot learns to reach a charging station: +10 at G, −5 at an obstacle, −1 per step.</p></div><button type="button" class="btn" data-copy="a1">Copy answer</button><h3>10 marks: RL with architecture, working, elements and applications</h3><div id="a2" class="callout callout-exam"><p>Write the 5-mark answer, then add: (a) the agent–environment loop diagram; (b) a table of all six elements with the robot example; (c) how RL differs: optimization, delayed consequences, exploration, generalization; (d) three applications with objective, state, action, reward (Cart-Pole, Atari, Go); (e) conclusion: RL learns decision strategies by trial and error.</p></div><button type="button" class="btn" data-copy="a2">Copy answer</button><h3>10 marks: MDP, value functions and the Bellman equations</h3><div id="a3" class="callout callout-exam"><p><b>MDP</b> = (S, A, R, P, γ), with the Markov property: the future depends only on the current state.</p><p><b>Return:</b> Gₜ = Rₜ₊₁ + γRₜ₊₂ + γ²Rₜ₊₃ + …</p><p><b>Values:</b> Vπ(s) = Eπ[Gₜ | Sₜ=s]; Qπ(s,a) = Eπ[Gₜ | Sₜ=s, Aₜ=a].</p><p><b>Derivation:</b> factor γ: Gₜ = Rₜ₊₁ + γGₜ₊₁. Taking the expectation: Vπ(s) = Eπ[Rₜ₊₁ + γVπ(Sₜ₊₁) | Sₜ=s].</p><p><b>Optimality:</b> Q*(s,a) = E[r + γ maxₐ′ Q*(s′,a′)].</p><p><b>Example:</b> V(G)=0, V(B)=10, V(A)=−1+0.9×10=8.</p></div><button type="button" class="btn" data-copy="a3">Copy answer</button><h3>5 marks: TD learning</h3><div id="a4" class="callout callout-exam"><p>TD learns state values from experience without waiting for the episode to end, using the reward plus its own next-state estimate (bootstrapping).</p><p>V(Sₜ) ← V(Sₜ) + α[Rₜ₊₁ + γV(Sₜ₊₁) − V(Sₜ)], where δ = the bracket (TD error) and α = learning rate.</p><p>Monte Carlo waits for the full return; TD updates after one step. Example (α=0.5, γ=0.9): V(A)=−0.5, V(B)=5, then V(A)=1.5.</p></div><button type="button" class="btn" data-copy="a4">Copy answer</button><h3>10 marks: Q-learning algorithm with ε-greedy</h3><div id="a5" class="callout callout-exam"><p>Q-learning learns Q(s,a) for the best action in each state.</p><p>Update: Q(s,a) ← Q(s,a) + α[r + γ maxₐ′ Q(s′,a′) − Q(s,a)].</p><ol class="b"><li>Initialize Q = 0.</li><li>For each episode start in s.</li><li>Choose a by ε-greedy.</li><li>Take a, observe r, s′.</li><li>Update Q(s,a).</li><li>s ← s′ until terminal.</li><li>Stop when Q-values stop changing.</li></ol><p>ε-greedy: with probability ε explore (random action), else exploit (highest Q). It balances discovering new routes with using known good ones.</p></div><button type="button" class="btn" data-copy="a5">Copy answer</button><h3>10 marks: Deep Q-Network</h3><div id="a6" class="callout callout-exam"><p><b>Need:</b> tables fail for huge state spaces (Atari: 256^100,800). DQN approximates Q(s,a;θ) with a neural network that outputs one Q-value per action.</p><p><b>Target:</b> y = r + γ(1−d) maxₐ′ Q(s′,a′;θ⁻). <b>Loss:</b> (y − Q(s,a;θ))².</p><p><b>Experience replay:</b> store transitions, sample random mini-batches; reduces correlation and reuses data.</p><p><b>Target network:</b> a periodically copied θ⁻ keeps targets stable.</p><p><b>Cycle:</b> initialize → ε-greedy action → interact → store → sample → compute targets → update θ → sync θ⁻ → repeat.</p></div><button type="button" class="btn" data-copy="a6">Copy answer</button></section>
+<section class="card" id="written-practice"><div class="section-kicker">Active recall</div><h2>Written Practice (Hidden Model Answers)</h2><p>Attempt on paper first, then open.</p><h3>1M Quick theory</h3><details><summary>State the Markov property.</summary><div class="details-body">Future system dynamics depend only on the current state.</div></details><details><summary>What is a terminal state’s value?</summary><div class="details-body">0, because no rewards remain.</div></details><details><summary>What does γ = 0 mean?</summary><div class="details-body">Only the immediate reward matters.</div></details><details><summary>What is bootstrapping?</summary><div class="details-body">Improving an estimate using another current estimate (the next state’s value).</div></details><h3>2M Short answers</h3><details><summary>Differentiate reward and return.</summary><div class="details-body">Reward is immediate feedback after an action; return is the cumulative discounted reward from the current step onward.</div></details><details><summary>Differentiate deterministic and stochastic policy.</summary><div class="details-body">Deterministic: a = π(s), same action each time. Stochastic: π(a|s), a probability distribution over actions.</div></details><details><summary>Differentiate V and Q.</summary><div class="details-body">V(s): expected return from a state. Q(s,a): expected return after taking a in s, then following π.</div></details><details><summary>Why use a separate target network?</summary><div class="details-body">A single changing network would make targets move rapidly; a periodically copied network gives stabler targets.</div></details><h3>5M Draw and explain</h3><details><summary>Draw the RL cycle and explain it.</summary><div class="details-body">Draw Agent on top, Environment below; action arrow down; state and reward arrow up. Explain the four steps (section A4).</div></details><details><summary>Explain the discount factor with an example.</summary><div class="details-body">Define γ and the return; routes A and B: 90 vs 65.61 at γ=0.9, both 100 at γ=1.</div></details><details><summary>Explain experience replay with a diagram.</summary><div class="details-body">Environment → replay buffer → random mini-batch → online network. Reuses experience and reduces correlation.</div></details><h3>10M Long answers</h3><details><summary>Formulate the charging robot as an MDP.</summary><div class="details-body">Give S, A, four transition matrices, reward matrix, γ=0.9 and a policy (section B5).</div></details><details><summary>Compare Q-learning and DQN and explain DQN training.</summary><div class="details-body">Table vs network; one entry vs shared parameters; then replay, target network, target, loss and cycle (sections E1–E3).</div></details></section>
+<section class="card" id="revision"><div class="section-kicker">One page</div><h2>Quick Revision & What I Need to Remember</h2><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Formula / fact</th></tr></thead><tbody><tr><td>Cycle</td><td>State → Action → Reward + Next State → Repeat</td></tr><tr><td>MDP</td><td>(S, A, R, P, γ)</td></tr><tr><td>Return</td><td>Gₜ = Rₜ₊₁ + γGₜ₊₁</td></tr><tr><td>Policy</td><td>a = π(s) or π(a|s)</td></tr><tr><td>V from Q</td><td>Vπ(s) = Σₐ π(a|s) Qπ(s,a); V* = maxₐ Q*</td></tr><tr><td>Bellman expectation</td><td>Vπ(s) = Eπ[R + γVπ(S′)]</td></tr><tr><td>Bellman optimality</td><td>Q*(s,a) = E[r + γ max Q*(s′,a′)]</td></tr><tr><td>TD</td><td>V ← V + α[r + γV(s′) − V]</td></tr><tr><td>Q-learning</td><td>Q ← Q + α[r + γ max Q′ − Q]</td></tr><tr><td>ε-greedy</td><td>ε explore, 1−ε exploit</td></tr><tr><td>DQN target / loss</td><td>y = r + γ(1−d) max Q(s′,a′;θ⁻); L = (y−q)²</td></tr></tbody></table></div><ol class="b"><li>RL does not learn from labelled answers.</li><li>Maximize cumulative reward, not just the next reward.</li><li>V(terminal) = 0.</li><li>The max in Bellman optimality is over the next action.</li><li>Replay breaks correlation; the target network stabilises targets.</li></ol></section>
+<section class="card" id="coverage"><div class="section-kicker">RL_GL_final_28.pptx (82 slides) + Q-Learning Solved Example 1 (23 slides, “Ex.”) + Topic 1 lesson notes</div><h2>Source Coverage Checklist</h2><div class="table-wrap"><table><thead><tr><th>Slides</th><th>Content</th><th>Where</th><th>Status</th></tr></thead><tbody><tr><td>1–2</td><td>Title slides (topic list)</td><td><a href="#overview">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>3</td><td>Three types of learning</td><td><a href="#types">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>4</td><td>What is RL</td><td><a href="#what">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>5</td><td>What makes RL different</td><td><a href="#different">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>6</td><td>Learning cycle</td><td><a href="#cycle">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>7</td><td>Elements</td><td><a href="#elements">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>8–12</td><td>Cart-Pole, locomotion, Atari, Go, RLHF</td><td><a href="#examples">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>13–15</td><td>Markov process, MRP, MDP, 5-tuple</td><td><a href="#mdp">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>16–21</td><td>Discount factor, reward vs return, routes</td><td><a href="#return">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>22–25</td><td>Delayed reward, γ table, penalties, choosing γ</td><td><a href="#gamma">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>26</td><td>MDP rewards</td><td><a href="#mdp">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>27</td><td>Policy</td><td><a href="#policy">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>28–36</td><td>Charging robot problem and solution</td><td><a href="#problem">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>37–41</td><td>State values, terminal value, V and Q definitions</td><td><a href="#value">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>42</td><td>Value of a state example</td><td><a href="#v-example">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>43–48</td><td>Action values (44, 48 hidden in the deck)</td><td><a href="#qvalue">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>49–55</td><td>Bellman recursion, expectation, optimality</td><td><a href="#bellman">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>56–62</td><td>Bootstrapping, TD, worked updates</td><td><a href="#td">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>63–65</td><td>Algorithms, Q-learning</td><td><a href="#qlearning">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>66</td><td>ε-greedy</td><td><a href="#egreedy">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>67–69</td><td>Tables break, DQN prediction</td><td><a href="#why-dqn">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>70–74</td><td>One DQN update, terminal state</td><td><a href="#dqn-step">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>75–80</td><td>Replay, target net, notation, cycle, comparison</td><td><a href="#dqn-full">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>81</td><td>RL in the real world</td><td><a href="#examples">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>82</td><td>Thank-you slide (no study content)</td><td><a href="#overview">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Lesson notes</td><td>Topic 1: bicycle example, advantages, limitations, exam answers</td><td><a href="#proscons">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 1–2</td><td>Title slides</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 3–5</td><td>Rooms problem, states, actions, rewards, R matrix</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 6–7</td><td>Algorithm, initial Q</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 8–17</td><td>Six episodes and all updates</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 18–20</td><td>Q after six episodes, convergence, normalising</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr><tr><td>Ex. 21–23</td><td>Policy, optimal paths, closing slide</td><td><a href="#rooms">open</a></td><td><span class="status-badge status-covered">Covered</span></td></tr></tbody></table></div><p>The photos and screenshots in the deck (university logo, game and robot pictures) are not copied; the page uses its own simple diagrams. The picture links in the lesson notes are not used. Mock tests, written practice, analogies and interactive labs are study additions, not slide content.</p></section>
+</main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>const QUIZ={"m1": [{"q": "Which data does RL learn from?", "o": ["Only unlabelled data x", "Experience (s, a, r, s′) it collects by acting", "A fixed answer key", "Labelled pairs (x, y)"], "a": 1, "e": "Slide 3."}, {"q": "Who is the learner or decision-maker?", "o": ["Reward", "Agent", "Environment", "State"], "a": 1, "e": "Slide 6."}, {"q": "What is the objective of RL?", "o": ["Maximize only the next reward", "Cluster the data", "Copy labelled answers", "Maximize cumulative reward over time"], "a": 3, "e": "Slide 4."}, {"q": "Difficulty in knowing which action caused a later reward is called", "o": ["Credit assignment", "Generalization", "Discounting", "Encoding"], "a": 0, "e": "Slide 5."}, {"q": "Seeing the reward only for the action taken means the data is", "o": ["Static", "Labelled", "i.i.d.", "Censored"], "a": 3, "e": "Slide 5."}, {"q": "A policy is a map from", "o": ["Action space to reward", "Labels to data", "State space to action space", "Reward to state"], "a": 2, "e": "Slide 7."}, {"q": "In Cart-Pole, the action is", "o": ["Pole angle", "Cart position", "Horizontal force on the cart", "+1 per step"], "a": 2, "e": "Slide 8."}, {"q": "The reward in Go is", "o": ["−1 per move", "+1 if won at the end, 0 otherwise", "+1 per move", "Number of stones"], "a": 1, "e": "Slide 11."}, {"q": "An MDP adds what to a Markov Reward Process?", "o": ["Actions", "States", "Labels", "Rewards"], "a": 0, "e": "Slide 14."}, {"q": "With γ = 0, the agent cares about", "o": ["No reward", "All rewards equally", "Only the immediate reward", "Only the last reward"], "a": 2, "e": "Slide 20."}, {"q": "Rewards are −1, −1, +100 and γ = 1. Return?", "o": ["100", "98", "102", "99"], "a": 1, "e": "−1 − 1 + 100 = 98."}, {"q": "With γ = 0.9, a +100 two steps later contributes", "o": ["72.9", "100", "81", "90"], "a": 2, "e": "0.9² × 100 = 81."}, {"q": "A: +50 now. B: 0 now, +100 next. With γ = 0.3, choose", "o": ["Neither", "B (100 vs 50)", "A (50 vs 30)", "Either"], "a": 2, "e": "G(B) = 0.3 × 100 = 30."}, {"q": "In the robot grid, P(B given A, Right) is", "o": ["0", "1", "0.2", "0.8"], "a": 3, "e": "At A, Right slips to D with 0.2."}, {"q": "In the grid, R(C, Down) is", "o": ["−5", "10", "0", "−1"], "a": 0, "e": "Down from C enters obstacle E."}], "m2": [{"q": "V(s) is the", "o": ["Expected return from state s", "Probability of s", "Immediate reward in s", "Number of actions in s"], "a": 0, "e": "Slide 40."}, {"q": "The value of the terminal state G is", "o": ["−1", "8", "0", "10"], "a": 2, "e": "No rewards remain."}, {"q": "Q(s,a) differs from V(s) because it", "o": ["Ignores the future", "Needs labels", "Also fixes the first action", "Has no discounting"], "a": 2, "e": "Slide 44."}, {"q": "The return recursion is", "o": ["Gₜ = γGₜ₋₁", "Gₜ = Rₜ₊₁ + Rₜ", "Gₜ = γRₜ₊₁ + Gₜ₊₁", "Gₜ = Rₜ₊₁ + γGₜ₊₁"], "a": 3, "e": "Slide 50."}, {"q": "The max in Bellman optimality is over", "o": ["Next actions", "Next states", "Rewards", "Discount factors"], "a": 0, "e": "Slide 55."}, {"q": "TD differs from Monte Carlo because TD", "o": ["Never uses estimates", "Updates without waiting for the episode to end", "Needs labels", "Waits for the full return"], "a": 1, "e": "Slide 58."}, {"q": "In TD, α is the", "o": ["Exploration rate", "Reward", "Discount factor", "Learning rate"], "a": 3, "e": "Slide 61."}, {"q": "With probability ε, ε-greedy", "o": ["Stops", "Chooses a random action", "Chooses the best action", "Resets Q"], "a": 1, "e": "Slide 66."}, {"q": "DQN replaces the Q-table with", "o": ["A neural network", "A reward matrix", "A bigger table", "A Markov chain"], "a": 0, "e": "Slide 67."}, {"q": "Experience replay mainly", "o": ["Increases γ", "Reduces correlation between training samples", "Replaces the target network", "Removes the reward"], "a": 1, "e": "Slide 75."}, {"q": "V = 0 everywhere, α = 0.5, γ = 0.9, A→B reward −1. New V(A)?", "o": ["−1", "0.5", "0", "−0.5"], "a": 3, "e": "0 + 0.5 × (−1 − 0) = −0.5."}, {"q": "Right (Q = 8) has probability 0.75, Down (Q = 2) 0.25. V(A)?", "o": ["8", "6.5", "10", "5"], "a": 1, "e": "0.75×8 + 0.25×2 = 6.5."}, {"q": "Reward −1, best next target Q = 5, γ = 0.9. DQN target?", "o": ["4.5", "5.5", "4", "3.5"], "a": 3, "e": "−1 + 0.9×5 = 3.5."}, {"q": "Terminal move with r = 10, prediction 5. Squared loss?", "o": ["2.25", "25", "5", "100"], "a": 1, "e": "(10 − 5)² = 25."}, {"q": "Which network gives the next-state value in the DQN target?", "o": ["Replay buffer", "A Q-table", "Online network θ", "Target network θ⁻"], "a": 3, "e": "Slide 77."}]};
+(function(){
+const $=id=>document.getElementById(id), f=x=>String(Math.round(x*10000)/10000).replace('-','−');
+const toast=$('toast');let tt;function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2200);}
+const links=[...document.querySelectorAll('.nav-link')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function scr(){const h=document.documentElement.scrollHeight-innerHeight;$('progressFill').style.width=(h>0?scrollY/h*100:0)+'%';let c=secs[0].id;for(const s of secs)if(s.getBoundingClientRect().top<=130)c=s.id;links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+c));}
+addEventListener('scroll',scr,{passive:true});scr();
+function mode(m){document.body.dataset.mode=m;$('btnModeBeginner').classList.toggle('active',m==='beginner');$('btnModeTechnical').classList.toggle('active',m==='technical');}
+$('btnModeBeginner').onclick=()=>mode('beginner');$('btnModeTechnical').onclick=()=>mode('technical');
+function theme(t){document.body.dataset.theme=t;$('btnTheme').textContent=t==='dark'?'Light Mode':'Dark Mode';try{localStorage.setItem('vet_theme',t)}catch(e){}}
+try{const s=localStorage.getItem('vet_theme');if(s==='dark'||s==='light')theme(s)}catch(e){}
+$('btnTheme').onclick=()=>theme(document.body.dataset.theme==='dark'?'light':'dark');
+// loop
+const caps=['1. The agent observes the state sₜ (robot is in room A).','2. It takes action aₜ (move Right).','3. The environment processes the action.','4. It returns reward rₜ₊₁ (−1) and next state sₜ₊₁ (room B).'];let li=-1;
+$('loopBtn').onclick=()=>{li=(li+1)%4;$('loopCap').textContent=caps[li];document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',+e.dataset.k===li+1));};
+// gamma
+function g(){const x=+$('gRange').value,a=x*100,b=x**4*100;$('gVal').textContent=x.toFixed(2);$('gOut').innerHTML='Route A = γ × 100 = <b>'+f(a)+'</b><br>Route B = γ⁴ × 100 = <b>'+f(b)+'</b><br>Preferred: <b>'+(Math.abs(a-b)<1e-9?'tie':'Route A')+'</b>';}$('gRange').oninput=g;g();
+function p(){const x=+$('pRange').value/100;$('pVal').textContent=Math.round(x*100)+'%';$('pOut').textContent='V(1) = '+f(x)+'×1.0 + '+f(1-x)+'×(−18) = '+f(x-18*(1-x));}$('pRange').oninput=p;p();
+// grid
+const T={A:{Up:'A',Down:'D',Left:'A',Right:'B'},B:{Up:'B',Down:'G',Left:'A',Right:'C'},C:{Up:'C',Down:'E',Left:'B',Right:'C'},D:{Up:'A',Down:'D',Left:'D',Right:'G'},E:{Up:'C',Down:'E',Left:'G',Right:'E'},G:{Up:'G',Down:'G',Left:'G',Right:'G'}},acts=['Up','Down','Left','Right'];
+const rew=(s,n)=>s==='G'?0:n==='G'?10:(n==='E'&&s!=='E')?-5:-1;
+const outcomes=(s,a)=>(s==='A'&&a==='Right')?[['B',.8],['D',.2]]:[[T[s][a],1]];
+function mv(){const s=$('mvS').value,a=$('mvA').value;$('mvOut').innerHTML=outcomes(s,a).map(([n,q])=>'Next: <b>'+n+'</b> · probability '+q+' · reward '+f(rew(s,n))+(s==='G'?' (terminal)':n===s?' (blocked: stays)':'')).join('<br>');}$('mvS').onchange=$('mvA').onchange=mv;mv();
+// TD
+let V,ti,log;function tdR(){V={A:0,B:0,G:0};ti=0;log=[];tdS();}
+function tdS(){$('tdOut').innerHTML='V(A) = <b>'+f(V.A)+'</b> · V(B) = <b>'+f(V.B)+'</b> · V(G) = <b>0</b><br>'+log.slice(-4).join('<br>');}
+$('tdStep').onclick=()=>{const [s,n,r]=ti%2===0?['A','B',-1]:['B','G',10];const o=V[s],t=r+.9*V[n];V[s]=o+.5*(t-o);ti++;log.push('Update '+ti+' ('+s+'→'+n+'): target '+f(t)+', V('+s+') = '+f(o)+' + 0.5×('+f(t-o)+') = '+f(V[s]));tdS();};$('tdReset').onclick=tdR;tdR();
+// Q-learning
+let Q,eps=0,last='';const S=['A','B','C','D','E','G'];
+function qR(){Q={};S.forEach(s=>Q[s]={Up:0,Down:0,Left:0,Right:0});eps=0;last='';qS();}
+const best=s=>{const m=Math.max(...acts.map(a=>Q[s][a])),c=acts.filter(a=>Q[s][a]===m);return c[Math.floor(Math.random()*c.length)];};
+function episode(){let s='A',path=['A'],tot=0,k=0;const e=+$('qEps').value;while(s!=='G'&&k<50){const a=Math.random()<e?acts[Math.floor(Math.random()*4)]:best(s);let n=outcomes(s,a)[0][0];if(s==='A'&&a==='Right'&&Math.random()<.2)n='D';const r=rew(s,n);Q[s][a]+=.5*(r+.9*Math.max(...acts.map(x=>Q[n][x]))-Q[s][a]);tot+=r;s=n;path.push(n);k++;}eps++;last='Last path: '+path.join(' → ')+' · total reward '+f(tot);}
+function qS(){$('qInfo').textContent='Episodes: '+eps+(last?' · '+last:'');$('qTable').innerHTML='<table><thead><tr><th>State</th>'+acts.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+S.map(s=>{const m=Math.max(...acts.map(a=>Q[s][a]));return '<tr><td><b>'+s+'</b></td>'+acts.map(a=>'<td'+(Q[s][a]===m&&m!==0?' class="hi"':'')+'>'+f(Math.round(Q[s][a]*100)/100)+'</td>').join('')+'</tr>';}).join('')+'</tbody></table>';}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{for(let i=0;i<+b.dataset.run;i++)episode();qS();});$('qReset').onclick=qR;qR();
+function d(){const r=+$('dR').value,n=+$('dN').value,q=+$('dQ').value,t=$('dT').checked,y=t?r:r+.9*n;$('dOut').innerHTML='Target y = '+(t?f(r)+' (terminal: no future term)':f(r)+' + 0.9×'+f(n)+' = '+f(y))+'<br>Loss = ('+f(y)+' − '+f(q)+')² = <b>'+f((y-q)**2)+'</b>';}['dR','dN','dQ','dT'].forEach(i=>$(i).oninput=d);d();
+// copy
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.copy),t=el.innerText;const fb=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);say('Answer selected: press Ctrl/Cmd + C');};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say('Answer copied!'),fb):fb();});
+// quizzes
+const sel={m1:{},m2:{}},L='ABCD';
+function render(k){const el=$(k+'QuizContainer');el.innerHTML=QUIZ[k].map((x,i)=>(i===0?'<div class="mcq-part-title">Part A · 10 × 1 = 10 Marks</div>':i===10?'<div class="mcq-part-title">Part B · 5 × 2 = 10 Marks</div>':'')+'<div class="mcq-q-card"><div class="mcq-q-top"><div class="mcq-q-text">Q'+(i+1)+'. '+x.q+'</div><span class="mcq-marks-badge'+(i>9?' two-m':'')+'">'+(i>9?'2 Marks':'1 Mark')+'</span></div><div class="mcq-opts">'+x.o.map((o,j)=>'<button type="button" class="mcq-opt-btn" data-i="'+i+'" data-j="'+j+'"><strong>'+L[j]+'.</strong> '+o+'</button>').join('')+'</div><div class="mcq-explain"><strong>Correct Answer ('+L[x.a]+'):</strong> '+x.e+'</div></div>').join('');
+el.querySelectorAll('.mcq-opt-btn').forEach(b=>b.onclick=()=>{sel[k][b.dataset.i]=+b.dataset.j;b.parentNode.querySelectorAll('button').forEach(c=>c.classList.remove('selected','correct','wrong'));b.classList.add('selected');});}
+function grade(k,reveal){let A=0,B=0;$(k+'QuizContainer').querySelectorAll('.mcq-q-card').forEach((c,i)=>{const x=QUIZ[k][i],s=sel[k][i];c.querySelectorAll('.mcq-opt-btn').forEach((b,j)=>{b.classList.remove('correct','wrong');if(j===x.a)b.classList.add('correct');else if(!reveal&&s===j)b.classList.add('wrong');});c.querySelector('.mcq-explain').classList.add('show');if(s===x.a){i>9?B+=2:A+=1;}});$(k+'ScoreBox').textContent=reveal?'All answers revealed':'Score: '+(A+B)+' / 20 (Part A: '+A+'/10 · Part B: '+B+'/10)';}
+['m1','m2'].forEach(render);
+document.querySelectorAll('[data-grade-quiz]').forEach(b=>b.onclick=()=>grade(b.dataset.gradeQuiz,false));
+document.querySelectorAll('[data-reveal-quiz]').forEach(b=>b.onclick=()=>grade(b.dataset.revealQuiz,true));
+document.querySelectorAll('[data-reset-quiz]').forEach(b=>b.onclick=()=>{const k=b.dataset.resetQuiz;sel[k]={};render(k);$(k+'ScoreBox').textContent='Score: Not graded yet (Total: 20 Marks)';});
+})();
+</script></body></html>
